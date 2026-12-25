@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#12082b" name="theme-color"/>
+<title>Open When Letters</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&amp;family=Pinyon+Script&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --night:#12082b;
+    --ink:#3d2b1f;
+    --cream-paper:#f8f0dc;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    min-height:100vh; overflow-x:hidden; color:#f8f1ff;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background:
+      radial-gradient(ellipse at 78% 14%, rgba(164, 134, 235, 0.24), transparent 42%),
+      radial-gradient(ellipse at 25% 30%, rgba(92, 58, 168, 0.32), transparent 50%),
+      radial-gradient(ellipse at 80% 82%, rgba(64, 38, 122, 0.28), transparent 45%),
+      linear-gradient(160deg, #0b051b 0%, #170c36 48%, #0d0720 100%);
+  }
+
+  /* Göy üzü, parıldayan ulduzlar, işıltılar və axan ulduzlar */
+  #sky { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+
+  .star {
+    position:absolute; width:2px; height:2px; border-radius:50%; background:#fff;
+    box-shadow:0 0 7px 2px rgba(226,210,255,.75); opacity:.5;
+    animation:twinkle var(--dur,3s) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity:.18; transform:scale(.65); }
+    to { opacity:1; transform:scale(1.5); }
+  }
+
+  /* Havada süzülən işıltı zərrəcikləri (stardust / fireflies) */
+  .glow-mote {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffbe6 0%, rgba(225, 198, 255, 0.7) 45%, transparent 75%);
+    filter: blur(0.4px);
+    opacity: 0;
+    animation: moteFloat var(--mdur, 9s) ease-in-out infinite;
+    animation-delay: var(--mdelay, 0s);
+  }
+  @keyframes moteFloat {
+    0% { opacity: 0; transform: translate(0, 18px) scale(0.6); }
+    25% { opacity: 0.85; }
+    50% { opacity: 0.45; transform: translate(18px, -28px) scale(1.15); }
+    75% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(-12px, -65px) scale(0.7); }
+  }
+
+  /* Uçan / Axan Ulduzlar (Shooting Stars) */
+  .shooting-star {
+    position: absolute;
+    width: 130px;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(235,222,255,0.5) 60%, #ffffff 100%);
+    border-radius: 999px;
+    filter: drop-shadow(0 0 6px rgba(255, 248, 220, 0.9));
+    opacity: 0;
+    transform: rotate(-32deg);
+    animation: shoot var(--sdur, 7s) linear infinite;
+    animation-delay: var(--sdelay, 0s);
+  }
+  .shooting-star::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -1.5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px 3px rgba(255, 250, 225, 0.95);
+  }
+  @keyframes shoot {
+    0% { opacity: 0; transform: translate(0, 0) rotate(-32deg); }
+    4% { opacity: 1; }
+    16% { opacity: 1; transform: translate(-420px, 260px) rotate(-32deg); }
+    20%, 100% { opacity: 0; transform: translate(-460px, 285px) rotate(-32deg); }
+  }
+
+  /* Aydın görünən, hərəkət edən gecə buludları */
+  .clouds-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cloud-svg {
+    position: absolute;
+    left: 0;
+    opacity: var(--cop, 0.24);
+    filter: drop-shadow(0 8px 18px rgba(10, 4, 28, 0.45));
+    animation: driftCloud var(--cdur, 55s) linear infinite;
+    animation-delay: var(--cdelay, 0s);
+  }
+  @keyframes driftCloud {
+    0% { transform: translateX(-340px); }
+    100% { transform: translateX(calc(100vw + 340px)); }
+  }
+
+  /* Parıldayan Ay və ətrafındakı işıq haləsi */
+  .moon-wrap {
+    position: fixed;
+    top: 6%;
+    right: 8%;
+    width: 82px;
+    height: 82px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .moon-halo {
+    position: absolute;
+    inset: -28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 250, 224, 0.28) 0%, rgba(196, 170, 255, 0.14) 45%, transparent 72%);
+    animation: moonPulse 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes moonPulse {
+    from { transform: scale(0.92); opacity: 0.7; }
+    to { transform: scale(1.16); opacity: 1; }
+  }
+  .moon {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 32%, #fffff5, #efe4ff 55%, #bfa8ec 100%);
+    box-shadow:
+      0 0 22px 6px rgba(255, 249, 222, 0.42),
+      0 0 65px 18px rgba(198, 170, 255, 0.25);
+    animation: moonGlow 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow {
+    from { filter: brightness(0.96); }
+    to { filter: brightness(1.12); }
+  }
+  .moon:after {
+    content: "";
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #140a2e;
+    left: 21px;
+    top: -8px;
+  }
+
+  .page { position:relative; z-index:2; width:min(100%,760px); margin:0 auto; padding:62px 20px 48px; }
+  .eyebrow { text-align:center; color:#c9b4f5; letter-spacing:.28em; text-transform:uppercase; font:10px Arial,sans-serif; }
+  h1 { text-align:center; font-size:clamp(34px,7.5vw,54px); font-weight:normal; line-height:1.05; margin:14px 0 12px; text-shadow:0 0 24px rgba(190,159,255,.38); }
+  .intro { text-align:center; max-width:440px; margin:0 auto 42px; color:#d5c9eb; font-size:16.5px; line-height:1.6; font-style:italic; }
+
+  .letter-field {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:center;
+    perspective: 1100px;
+  }
+
+  /* Havada uçan zərf düyməsi */
+  .envelope-card {
+    appearance:none; border:0; background:none; color:inherit; padding:8px;
+    cursor:pointer; font:inherit; min-width:0; text-align:center;
+    animation:flyFloat var(--float,6s) ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+    -webkit-tap-highlight-color:transparent;
+    position:relative;
+  }
+  @keyframes flyFloat {
+    0%, 100% { transform: translate(0px, 0px) rotate(-1.8deg); }
+    25% { transform: translate(3px, -11px) rotate(1.4deg); }
+    50% { transform: translate(-3px, -18px) rotate(-1deg); }
+    75% { transform: translate(-4px, -8px) rotate(1.8deg); }
+  }
+  .envelope-card:hover { animation-play-state: paused; }
+
+  /* Düzbucaqlı Kağız Zərf */
+  .rect-envelope {
+    position: relative;
+    width: 100%;
+    max-width: 182px;
+    height: 118px;
+    margin: 0 auto;
+    border-radius: 3px;
+    box-shadow:
+      0 14px 24px rgba(0, 0, 0, 0.52),
+      0 2px 5px rgba(0, 0, 0, 0.32);
+    transition: transform .35s ease, box-shadow .35s ease;
+    transform-style: preserve-3d;
+  }
+  .envelope-card:hover .rect-envelope,
+  .envelope-card:focus-visible .rect-envelope {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow:
+      0 20px 30px rgba(0, 0, 0, 0.58),
+      0 0 20px rgba(242, 212, 162, 0.34);
+  }
+
+  .env-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background: linear-gradient(165deg, #c2a577, #9e8052);
+    border: 1px solid #d8be94;
+    box-shadow: inset 0 0 18px rgba(58, 39, 17, 0.35);
+  }
+
+  .env-peek-paper {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 8%;
+    bottom: 8%;
+    background: linear-gradient(180deg, #fcf6e8, #f2e4c6);
+    border-radius: 2px;
+    border: 1px solid rgba(180, 148, 102, 0.35);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.18);
+    z-index: 1;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .envelope-card.opening .env-peek-paper {
+    transform: translateY(-42%);
+  }
+
+  .env-body-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    border-radius: 3px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .env-flap-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 62%;
+    z-index: 3;
+    transform-origin: top center;
+    transition: transform .65s cubic-bezier(.4, 0, .2, 1) .22s, z-index 0s .45s;
+    filter: drop-shadow(0 3px 4px rgba(48, 30, 12, 0.34));
+    pointer-events: none;
+  }
+  .envelope-card.opening .env-flap-wrap {
+    transform: rotateX(180deg);
+    z-index: 0;
+  }
+
+  .env-vintage-label {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    bottom: 7px;
+    transform: translateX(-50%);
+    width: 88%;
+    font-family: 'Pinyon Script', cursive;
+    font-size: 15px;
+    line-height: 1;
+    color: #4f3219;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .env-vintage-sub {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 6.5px;
+    font-style: italic;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #755032;
+    margin-top: 1.5px;
+  }
+
+  .seal-box {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 53%;
+    transform: translate(-50%, -50%);
+    width: 29px;
+    height: 29px;
+    pointer-events: none;
+  }
+  .seal-half {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fbe8d3;
+    font-size: 12px;
+    background: radial-gradient(circle at 35% 30%, #bd3b3b 0%, #851c1c 65%, #570e0e 100%);
+    box-shadow:
+      0 2px 6px rgba(35, 8, 8, 0.5),
+      inset 0 1px 2px rgba(255, 215, 215, 0.55),
+      inset 0 -2px 3px rgba(45, 5, 5, 0.65);
+    border: 1px solid rgba(238, 172, 162, 0.4);
+    transition: transform .48s cubic-bezier(.2,.9,.3,1), opacity .45s ease .12s, filter .25s;
+  }
+  .seal-left {
+    clip-path: polygon(0 0, 54% 0, 44% 35%, 56% 68%, 46% 100%, 0 100%);
+  }
+  .seal-right {
+    clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 68%, 44% 35%);
+  }
+
+  .seal-flash {
+    position: absolute;
+    inset: -13px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,248,210,0.98) 0%, rgba(255,215,130,0.65) 42%, transparent 72%);
+    opacity: 0;
+    transform: scale(0.3);
+    pointer-events: none;
+  }
+  .sparkle-particle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    color: #fff6cc;
+    font-size: 11px;
+    text-shadow: 0 0 8px #ffd97d, 0 0 14px #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .envelope-card.breaking .seal-flash {
+    animation: sealShine .55s ease-out forwards;
+  }
+  @keyframes sealShine {
+    0% { opacity:0; transform:scale(0.3); }
+    35% { opacity:1; transform:scale(1.4); }
+    100% { opacity:0; transform:scale(1.85); }
+  }
+  .envelope-card.breaking .seal-left {
+    filter: brightness(1.55);
+    transform: translate(-10px, 5px) rotate(-25deg) scale(0.88);
+    opacity: 0;
+  }
+  .envelope-card.breaking .seal-right {
+    filter: brightness(1.55);
+    transform: translate(10px, 6px) rotate(26deg) scale(0.88);
+    opacity: 0;
+  }
+  .envelope-card.breaking .sp1 { animation: burst1 .6s ease-out forwards; }
+  .envelope-card.breaking .sp2 { animation: burst2 .6s ease-out forwards; }
+  .envelope-card.breaking .sp3 { animation: burst3 .6s ease-out forwards; }
+  .envelope-card.breaking .sp4 { animation: burst4 .6s ease-out forwards; }
+
+  @keyframes burst1 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(-28px,-24px) scale(1.15)} }
+  @keyframes burst2 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(22px,-25px) scale(1.1)} }
+  @keyframes burst3 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(-24px,18px) scale(1)} }
+  @keyframes burst4 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(25px,17px) scale(1.15)} }
+
+  .footer-note { text-align:center; color:rgba(215,202,237,.6); font:10px Arial,sans-serif; letter-spacing:.16em; margin-top:46px; }
+
+  /* Açılanda çıxan krem rəngli məktub kağızı */
+  .overlay {
+    position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center;
+    padding:24px 15px; background:rgba(8,4,20,.8); backdrop-filter:blur(9px);
+  }
+  .overlay.show { display:flex; animation:fadeIn .35s ease both; }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+
+  .letter-paper {
+    position:relative; width:min(100%,520px); max-height:86vh; overflow:auto;
+    padding:46px 34px 36px; color:var(--ink); border-radius:4px;
+    background-color: var(--cream-paper);
+    background-image:
+      radial-gradient(ellipse at 12% 10%, rgba(214, 189, 146, 0.35), transparent 38%),
+      radial-gradient(ellipse at 90% 92%, rgba(204, 176, 130, 0.32), transparent 36%),
+      radial-gradient(rgba(130, 102, 65, 0.08) 1px, transparent 0),
+      linear-gradient(165deg, #fcf6e8 0%, #f6ebd4 52%, #efe0c2 100%);
+    background-size: 100% 100%, 100% 100%, 20px 20px, 100% 100%;
+    box-shadow:
+      0 0 0 1px rgba(255,248,232,.7),
+      inset 0 0 32px rgba(186, 155, 108, 0.32),
+      0 26px 85px rgba(0,0,0,.6);
+    animation:paperUnfold .7s cubic-bezier(.18,.85,.25,1) both;
+  }
+  @keyframes paperUnfold {
+    0% { opacity:0; transform:translateY(55px) scale(.86) rotateX(12deg); }
+    100% { opacity:1; transform:translateY(0) scale(1) rotateX(0deg); }
+  }
+
+  .paper-border { position:absolute; inset:13px; border:1px solid rgba(145, 110, 68, 0.32); pointer-events:none; }
+  .paper-corner { position:absolute; color:#9e784b; opacity:.7; font-size:18px; }
+  .paper-corner.tl{top:18px;left:20px}.paper-corner.tr{top:18px;right:20px}
+  .paper-corner.bl{bottom:18px;left:20px}.paper-corner.br{bottom:18px;right:20px}
+  .paper-moon { text-align:center; color:#9c7548; font-size:18px; margin-bottom:10px; }
+  .paper-heading {
+    text-align:center; font-family:'Pinyon Script', cursive; font-weight:normal;
+    font-size:38px; line-height:1.15; margin:0 0 22px; color:#5e3e22;
+  }
+  .paper-text {
+    white-space:pre-wrap; font-size:18px; line-height:1.85; margin:0;
+    position:relative; z-index:1; color:#3d2b1f;
+  }
+  .paper-bottom { text-align:center; color:#9c7548; margin-top:28px; letter-spacing:.45em; font-size:13px; }
+  .close-btn {
+    display:block; margin:25px auto 0; border:1px solid rgba(145, 110, 68, 0.5);
+    border-radius:30px; padding:10px 24px; background:rgba(255, 250, 240, 0.75);
+    color:#5e3e22; font:11px Arial,sans-serif; letter-spacing:.14em; cursor:pointer;
+    transition: background .2s;
+  }
+  .close-btn:hover { background:#fffdf8; }
+
+  @media(max-width:600px) {
+    .page{padding:52px 14px 35px}
+    .moon-wrap{width:58px;height:58px;right:6%;top:4.5%}
+    .moon{width:52px;height:52px}
+    .moon:after{width:46px;height:46px;left:15px;top:-6px}
+    .intro{font-size:15px;margin-bottom:30px}
+    .letter-field{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+    .envelope-card:last-child{grid-column:1 / -1;width:54%;justify-self:center}
+    .rect-envelope{max-width:168px;height:110px}
+    .letter-paper{padding:38px 24px 28px}
+    .paper-text{font-size:17px;line-height:1.8}
+  }
+
+.return-site{display:block;margin:0 auto 24px;padding:9px 14px;border:1px solid rgba(218,197,255,.45);border-radius:20px;background:rgba(30,18,55,.55);color:#e7dcfa;font:10px Arial,sans-serif;letter-spacing:1.4px;cursor:pointer}.return-site:active{transform:scale(.97)}
+
+.voice-player{margin:28px auto 12px;max-width:520px;text-align:center}.voice-player[hidden]{display:none!important}.voice-caption{font-family:inherit;font-size:.96rem;letter-spacing:.04em;color:#795b83;margin:0 0 15px}.voice-controls{display:flex;align-items:center;gap:13px;max-width:390px;margin:0 auto;padding:13px 16px;border-radius:22px;background:linear-gradient(145deg,#f4eaff,#e4d2ff);box-shadow:0 9px 25px #65418b35;border:1px solid #c8a9ee}.voice-play{width:66px;height:66px;flex:0 0 66px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#a65cff,#7134c7);color:white;font-size:29px;box-shadow:0 5px 16px #7134c766,inset 0 1px 2px #ffffff70;cursor:pointer}.voice-play:active{transform:scale(.94)}.voice-track{flex:1;min-width:0;text-align:left}.voice-track-title{font-size:.86rem;color:#56336f;margin-bottom:8px}.voice-progress{width:100%;accent-color:#873de0;cursor:pointer;height:5px}.voice-time{display:flex;justify-content:space-between;color:#795b83;font-size:.72rem;margin-top:5px;font-variant-numeric:tabular-nums}#voiceAudio{display:none}.miss-gallery{margin:26px auto 22px;max-width:540px;padding:8px 5px 18px}.miss-gallery-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 5px;align-items:center;justify-items:center}.miss-photo-frame{position:relative;width:100%;max-width:118px;padding:5px 5px 16px;background:linear-gradient(145deg,#fffdf7,#eadcc8);border:1px solid #cdbb9d;border-radius:3px;box-shadow:0 7px 17px #27153242;cursor:zoom-in;transition:transform .22s;z-index:1}.miss-photo-frame:nth-child(6n+1){grid-column:1/span 2;transform:rotate(-7deg) translate(5px,8px);z-index:2}.miss-photo-frame:nth-child(6n+2){grid-column:3/span 2;transform:rotate(5deg) translateY(-7px)}.miss-photo-frame:nth-child(6n+3){grid-column:5/span 2;transform:rotate(-4deg) translate(-4px,10px);z-index:2}.miss-photo-frame:nth-child(6n+4){grid-column:2/span 2;transform:rotate(6deg) translateY(-8px)}.miss-photo-frame:nth-child(6n+5){grid-column:4/span 2;transform:rotate(-6deg) translateY(7px);z-index:2}.miss-photo-frame:nth-child(6n){grid-column:2/span 2;transform:rotate(4deg) translateY(-5px)}.miss-photo-frame img{display:block;width:100%;height:138px;object-fit:cover;background:#21172b;border-radius:1px;pointer-events:none}.photo-lightbox{position:fixed;inset:0;z-index:10000;background:#10091bef;display:none;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(8px)}.photo-lightbox.show{display:flex}.photo-lightbox img{max-width:min(88vw,520px);max-height:76vh;object-fit:contain;padding:9px 9px 24px;background:#fffaf0;box-shadow:0 18px 55px #0009}.photo-lightbox button{position:absolute;border:0;color:#fff;background:#ffffff22;border-radius:50%;width:46px;height:46px;font-size:27px;display:grid;place-items:center}.photo-lightbox .photo-close{top:18px;right:18px}.photo-lightbox .photo-prev{left:12px}.photo-lightbox .photo-next{right:12px}.photo-count{position:absolute;bottom:22px;color:#fff;font-size:.9rem;letter-spacing:.12em}@media(max-width:520px){.miss-photo-frame img{height:116px}.miss-gallery{max-width:390px}.voice-controls{max-width:340px;padding:11px 12px}.voice-play{width:60px;height:60px;flex-basis:60px}}
+</style>
+</head>
+<body>
+<div aria-hidden="true" id="sky"></div>
+<!-- Aydın görünən hərəkətli buludlar -->
+<div aria-hidden="true" class="clouds-layer">
+<!-- Bulud 1 (Yuxarı sol-orta) -->
+<svg class="cloud-svg" style="top:9%; width:260px; height:85px; --cdur:48s; --cdelay:-8s; --cop:0.25;" viewbox="0 0 260 85">
+<defs>
+<lineargradient id="cloudGrad1" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#e4d6ff"></stop>
+<stop offset="100%" stop-color="#8b6cc7" stop-opacity="0.2"></stop>
+</lineargradient>
+</defs>
+<path d="M25,70 Q10,70 10,56 Q10,43 24,41 Q30,22 52,22 Q68,22 77,33 Q88,14 114,14 Q142,14 152,35 Q166,26 184,30 Q204,34 208,50 Q228,51 228,63 Q228,70 212,70 Z" fill="url(#cloudGrad1)"></path>
+</svg>
+<!-- Bulud 2 (Ayın yaxınlığından keçən) -->
+<svg class="cloud-svg" style="top:19%; width:310px; height:95px; --cdur:62s; --cdelay:-28s; --cop:0.22;" viewbox="0 0 310 95">
+<defs>
+<lineargradient id="cloudGrad2" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f2e8ff"></stop>
+<stop offset="100%" stop-color="#9678d1" stop-opacity="0.18"></stop>
+</lineargradient>
+</defs>
+<path d="M32,78 Q12,78 12,62 Q12,48 28,45 Q38,24 64,24 Q84,24 95,38 Q112,15 144,15 Q176,15 190,40 Q208,28 232,34 Q256,40 260,57 Q284,58 284,70 Q284,78 265,78 Z" fill="url(#cloudGrad2)"></path>
+</svg>
+<!-- Bulud 3 (Orta hissə, zərflərin arxası) -->
+<svg class="cloud-svg" style="top:46%; width:290px; height:90px; --cdur:54s; --cdelay:-19s; --cop:0.20;" viewbox="0 0 290 90">
+<defs>
+<lineargradient id="cloudGrad3" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#d8c6fc"></stop>
+<stop offset="100%" stop-color="#7657b3" stop-opacity="0.15"></stop>
+</lineargradient>
+</defs>
+<path d="M28,74 Q10,74 10,59 Q10,45 26,43 Q35,23 60,23 Q79,23 89,36 Q105,14 135,14 Q165,14 178,38 Q195,27 218,32 Q240,38 244,54 Q266,55 266,66 Q266,74 248,74 Z" fill="url(#cloudGrad3)"></path>
+</svg>
+<!-- Bulud 4 (Aşağı hissə) -->
+<svg class="cloud-svg" style="top:74%; width:330px; height:100px; --cdur:66s; --cdelay:-42s; --cop:0.23;" viewbox="0 0 330 100">
+<defs>
+<lineargradient id="cloudGrad4" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#e0d0ff"></stop>
+<stop offset="100%" stop-color="#7c5cb8" stop-opacity="0.16"></stop>
+</lineargradient>
+</defs>
+<path d="M35,82 Q14,82 14,65 Q14,50 32,47 Q42,25 70,25 Q91,25 103,40 Q121,16 155,16 Q189,16 204,42 Q223,30 249,36 Q274,42 279,60 Q304,61 304,74 Q304,82 284,82 Z" fill="url(#cloudGrad4)"></path>
+</svg>
+</div>
+<!-- Parıldayan ay -->
+<div aria-hidden="true" class="moon-wrap">
+<div class="moon-halo"></div>
+<div class="moon"></div>
+</div>
+<main class="page"><button class="return-site" onclick="parent.showScreen('insideJokes')">← BACK TO OUR LITTLE CHAOS</button>
+<div class="eyebrow">a little place under the stars</div>
+<h1>Open When Letters</h1>
+<p class="intro">Some words are meant for certain moments.<br/>Tap the wax seal to break it open, my darling. ✦</p>
+<section aria-label="Letters" class="letter-field"><button aria-label="Open Open when you're sad letter" class="envelope-card" onclick="openLetter(0)" style="--delay:-0.5s;--float:5.6s">
+<div class="rect-envelope">
+<div class="env-back"></div>
+<div class="env-peek-paper"></div>
+<svg class="env-body-svg" preserveaspectratio="none" viewbox="0 0 245 158">
+<defs>
+<lineargradient id="paperGrad1" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#f0e3ca"></stop>
+<stop offset="50%" stop-color="#e0c9a2"></stop>
+<stop offset="100%" stop-color="#cbb082"></stop>
+</lineargradient>
+<lineargradient id="bottomFold1" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ebd9ba"></stop>
+<stop offset="100%" stop-color="#d2b68a"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#paperGrad1)" points="0,0 122.5,84 0,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#paperGrad1)" points="245,0 122.5,84 245,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#bottomFold1)" points="0,158 122.5,76 245,158" stroke="#b08e5d" stroke-width="1.1"></polygon>
+<rect fill="none" height="157" stroke="rgba(255,248,232,0.55)" stroke-width="1" width="244" x="0.5" y="0.5"></rect>
+</svg>
+<div class="env-flap-wrap">
+<svg height="100%" preserveaspectratio="none" viewbox="0 0 245 98" width="100%">
+<defs>
+<lineargradient id="flapGrad1" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f3e7cf"></stop>
+<stop offset="100%" stop-color="#d7bc90"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#flapGrad1)" points="0,0 245,0 122.5,95" stroke="#b08e5d" stroke-width="1.1"></polygon>
+</svg>
+</div>
+<div class="seal-box">
+<span class="seal-flash"></span>
+<span class="sparkle-particle sp1">✦</span>
+<span class="sparkle-particle sp2">✧</span>
+<span class="sparkle-particle sp3">✦</span>
+<span class="sparkle-particle sp4">✧</span>
+<span class="seal-half seal-left">✧</span>
+<span class="seal-half seal-right">✧</span>
+</div>
+<div class="env-vintage-label">you're sad<span class="env-vintage-sub">open when</span></div>
+</div>
+</button><button aria-label="Open Open when you feel lonely letter" class="envelope-card" onclick="openLetter(1)" style="--delay:-2.1s;--float:6.3s">
+<div class="rect-envelope">
+<div class="env-back"></div>
+<div class="env-peek-paper"></div>
+<svg class="env-body-svg" preserveaspectratio="none" viewbox="0 0 245 158">
+<defs>
+<lineargradient id="paperGrad2" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#f0e3ca"></stop>
+<stop offset="50%" stop-color="#e0c9a2"></stop>
+<stop offset="100%" stop-color="#cbb082"></stop>
+</lineargradient>
+<lineargradient id="bottomFold2" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ebd9ba"></stop>
+<stop offset="100%" stop-color="#d2b68a"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#paperGrad2)" points="0,0 122.5,84 0,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#paperGrad2)" points="245,0 122.5,84 245,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#bottomFold2)" points="0,158 122.5,76 245,158" stroke="#b08e5d" stroke-width="1.1"></polygon>
+<rect fill="none" height="157" stroke="rgba(255,248,232,0.55)" stroke-width="1" width="244" x="0.5" y="0.5"></rect>
+</svg>
+<div class="env-flap-wrap">
+<svg height="100%" preserveaspectratio="none" viewbox="0 0 245 98" width="100%">
+<defs>
+<lineargradient id="flapGrad2" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f3e7cf"></stop>
+<stop offset="100%" stop-color="#d7bc90"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#flapGrad2)" points="0,0 245,0 122.5,95" stroke="#b08e5d" stroke-width="1.1"></polygon>
+</svg>
+</div>
+<div class="seal-box">
+<span class="seal-flash"></span>
+<span class="sparkle-particle sp1">✦</span>
+<span class="sparkle-particle sp2">✧</span>
+<span class="sparkle-particle sp3">✦</span>
+<span class="sparkle-particle sp4">✧</span>
+<span class="seal-half seal-left">✧</span>
+<span class="seal-half seal-right">✧</span>
+</div>
+<div class="env-vintage-label">you feel lonely<span class="env-vintage-sub">open when</span></div>
+</div>
+</button><button aria-label="Open Open when you're angry letter" class="envelope-card" onclick="openLetter(2)" style="--delay:-1.3s;--float:5.9s">
+<div class="rect-envelope">
+<div class="env-back"></div>
+<div class="env-peek-paper"></div>
+<svg class="env-body-svg" preserveaspectratio="none" viewbox="0 0 245 158">
+<defs>
+<lineargradient id="paperGrad3" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#f0e3ca"></stop>
+<stop offset="50%" stop-color="#e0c9a2"></stop>
+<stop offset="100%" stop-color="#cbb082"></stop>
+</lineargradient>
+<lineargradient id="bottomFold3" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ebd9ba"></stop>
+<stop offset="100%" stop-color="#d2b68a"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#paperGrad3)" points="0,0 122.5,84 0,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#paperGrad3)" points="245,0 122.5,84 245,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#bottomFold3)" points="0,158 122.5,76 245,158" stroke="#b08e5d" stroke-width="1.1"></polygon>
+<rect fill="none" height="157" stroke="rgba(255,248,232,0.55)" stroke-width="1" width="244" x="0.5" y="0.5"></rect>
+</svg>
+<div class="env-flap-wrap">
+<svg height="100%" preserveaspectratio="none" viewbox="0 0 245 98" width="100%">
+<defs>
+<lineargradient id="flapGrad3" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f3e7cf"></stop>
+<stop offset="100%" stop-color="#d7bc90"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#flapGrad3)" points="0,0 245,0 122.5,95" stroke="#b08e5d" stroke-width="1.1"></polygon>
+</svg>
+</div>
+<div class="seal-box">
+<span class="seal-flash"></span>
+<span class="sparkle-particle sp1">✦</span>
+<span class="sparkle-particle sp2">✧</span>
+<span class="sparkle-particle sp3">✦</span>
+<span class="sparkle-particle sp4">✧</span>
+<span class="seal-half seal-left">✧</span>
+<span class="seal-half seal-right">✧</span>
+</div>
+<div class="env-vintage-label">you're angry<span class="env-vintage-sub">open when</span></div>
+</div>
+</button><button aria-label="Open Open when you need motivation and support letter" class="envelope-card" onclick="openLetter(3)" style="--delay:-2.8s;--float:6.6s">
+<div class="rect-envelope">
+<div class="env-back"></div>
+<div class="env-peek-paper"></div>
+<svg class="env-body-svg" preserveaspectratio="none" viewbox="0 0 245 158">
+<defs>
+<lineargradient id="paperGrad4" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#f0e3ca"></stop>
+<stop offset="50%" stop-color="#e0c9a2"></stop>
+<stop offset="100%" stop-color="#cbb082"></stop>
+</lineargradient>
+<lineargradient id="bottomFold4" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ebd9ba"></stop>
+<stop offset="100%" stop-color="#d2b68a"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#paperGrad4)" points="0,0 122.5,84 0,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#paperGrad4)" points="245,0 122.5,84 245,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#bottomFold4)" points="0,158 122.5,76 245,158" stroke="#b08e5d" stroke-width="1.1"></polygon>
+<rect fill="none" height="157" stroke="rgba(255,248,232,0.55)" stroke-width="1" width="244" x="0.5" y="0.5"></rect>
+</svg>
+<div class="env-flap-wrap">
+<svg height="100%" preserveaspectratio="none" viewbox="0 0 245 98" width="100%">
+<defs>
+<lineargradient id="flapGrad4" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f3e7cf"></stop>
+<stop offset="100%" stop-color="#d7bc90"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#flapGrad4)" points="0,0 245,0 122.5,95" stroke="#b08e5d" stroke-width="1.1"></polygon>
+</svg>
+</div>
+<div class="seal-box">
+<span class="seal-flash"></span>
+<span class="sparkle-particle sp1">✦</span>
+<span class="sparkle-particle sp2">✧</span>
+<span class="sparkle-particle sp3">✦</span>
+<span class="sparkle-particle sp4">✧</span>
+<span class="seal-half seal-left">✧</span>
+<span class="seal-half seal-right">✧</span>
+</div>
+<div class="env-vintage-label">you need motivation and support<span class="env-vintage-sub">open when</span></div>
+</div>
+</button><button aria-label="Open Open when you need a smile letter" class="envelope-card" onclick="openLetter(4)" style="--delay:-1.8s;--float:6.1s">
+<div class="rect-envelope">
+<div class="env-back"></div>
+<div class="env-peek-paper"></div>
+<svg class="env-body-svg" preserveaspectratio="none" viewbox="0 0 245 158">
+<defs>
+<lineargradient id="paperGrad5" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#f0e3ca"></stop>
+<stop offset="50%" stop-color="#e0c9a2"></stop>
+<stop offset="100%" stop-color="#cbb082"></stop>
+</lineargradient>
+<lineargradient id="bottomFold5" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ebd9ba"></stop>
+<stop offset="100%" stop-color="#d2b68a"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#paperGrad5)" points="0,0 122.5,84 0,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#paperGrad5)" points="245,0 122.5,84 245,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#bottomFold5)" points="0,158 122.5,76 245,158" stroke="#b08e5d" stroke-width="1.1"></polygon>
+<rect fill="none" height="157" stroke="rgba(255,248,232,0.55)" stroke-width="1" width="244" x="0.5" y="0.5"></rect>
+</svg>
+<div class="env-flap-wrap">
+<svg height="100%" preserveaspectratio="none" viewbox="0 0 245 98" width="100%">
+<defs>
+<lineargradient id="flapGrad5" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f3e7cf"></stop>
+<stop offset="100%" stop-color="#d7bc90"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#flapGrad5)" points="0,0 245,0 122.5,95" stroke="#b08e5d" stroke-width="1.1"></polygon>
+</svg>
+</div>
+<div class="seal-box">
+<span class="seal-flash"></span>
+<span class="sparkle-particle sp1">✦</span>
+<span class="sparkle-particle sp2">✧</span>
+<span class="sparkle-particle sp3">✦</span>
+<span class="sparkle-particle sp4">✧</span>
+<span class="seal-half seal-left">✧</span>
+<span class="seal-half seal-right">✧</span>
+</div>
+<div class="env-vintage-label">you need a smile<span class="env-vintage-sub">open when</span></div>
+</div>
+</button><button aria-label="Open Open when you miss me letter" class="envelope-card" onclick="openLetter(5)" style="--delay:-3.2s;--float:6.8s">
+<div class="rect-envelope">
+<div class="env-back"></div>
+<div class="env-peek-paper"></div>
+<svg class="env-body-svg" preserveaspectratio="none" viewbox="0 0 245 158">
+<defs>
+<lineargradient id="paperGrad6" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#f0e3ca"></stop>
+<stop offset="50%" stop-color="#e0c9a2"></stop>
+<stop offset="100%" stop-color="#cbb082"></stop>
+</lineargradient>
+<lineargradient id="bottomFold6" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ebd9ba"></stop>
+<stop offset="100%" stop-color="#d2b68a"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#paperGrad6)" points="0,0 122.5,84 0,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#paperGrad6)" points="245,0 122.5,84 245,158" stroke="#b89868" stroke-width="0.9"></polygon>
+<polygon fill="url(#bottomFold6)" points="0,158 122.5,76 245,158" stroke="#b08e5d" stroke-width="1.1"></polygon>
+<rect fill="none" height="157" stroke="rgba(255,248,232,0.55)" stroke-width="1" width="244" x="0.5" y="0.5"></rect>
+</svg>
+<div class="env-flap-wrap">
+<svg height="100%" preserveaspectratio="none" viewbox="0 0 245 98" width="100%">
+<defs>
+<lineargradient id="flapGrad6" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f3e7cf"></stop>
+<stop offset="100%" stop-color="#d7bc90"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#flapGrad6)" points="0,0 245,0 122.5,95" stroke="#b08e5d" stroke-width="1.1"></polygon>
+</svg>
+</div>
+<div class="seal-box">
+<span class="seal-flash"></span>
+<span class="sparkle-particle sp1">✦</span>
+<span class="sparkle-particle sp2">✧</span>
+<span class="sparkle-particle sp3">✦</span>
+<span class="sparkle-particle sp4">✧</span>
+<span class="seal-half seal-left">✧</span>
+<span class="seal-half seal-right">✧</span>
+</div>
+<div class="env-vintage-label">you miss me<span class="env-vintage-sub">open when</span></div>
+</div>
+</button></section>
+<p class="footer-note">SEALED IN WAX &amp; STARLIGHT · ✦</p>
+</main>
+<div aria-labelledby="paperTitle" aria-modal="true" class="overlay" id="letterOverlay" onclick="overlayClick(event)" role="dialog">
+<article class="letter-paper">
+<div class="paper-border"></div>
+<span class="paper-corner tl">✧</span><span class="paper-corner tr">❀</span>
+<span class="paper-corner bl">❀</span><span class="paper-corner br">✧</span>
+<div class="paper-moon">☾ ✦ ☽</div>
+<h2 class="paper-heading" id="paperTitle"></h2>
+<p class="paper-text" id="paperText"></p>
+<div class="miss-gallery" id="missGallery" hidden aria-label="Photographs from me"><div class="miss-gallery-grid">
+<button class="miss-photo-frame" type="button" onclick="openPhoto(0)" aria-label="Open photograph 1"><img src="miss-me-photo-01.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(1)" aria-label="Open photograph 2"><img src="miss-me-photo-02.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(2)" aria-label="Open photograph 3"><img src="miss-me-photo-03.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(3)" aria-label="Open photograph 4"><img src="miss-me-photo-04.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(4)" aria-label="Open photograph 5"><img src="miss-me-photo-05.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(5)" aria-label="Open photograph 6"><img src="miss-me-photo-06.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(6)" aria-label="Open photograph 7"><img src="miss-me-photo-07.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(7)" aria-label="Open photograph 8"><img src="miss-me-photo-08.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(8)" aria-label="Open photograph 9"><img src="miss-me-photo-09.webp" alt="A photograph of me" loading="lazy"></button>
+<button class="miss-photo-frame" type="button" onclick="openPhoto(9)" aria-label="Open photograph 10"><img src="miss-me-photo-10.webp" alt="A photograph of me" loading="lazy"></button>
+</div></div>
+<div class="voice-player" id="voicePlayer" hidden><p class="voice-caption">A little piece of my voice, just for you.</p><div class="voice-controls"><button class="voice-play" id="voicePlay" type="button" aria-label="Play voice recording" onclick="toggleVoice()"><span id="voicePlayIcon">▶</span></button><div class="voice-track"><div class="voice-track-title">A voice message for you ♡</div><input class="voice-progress" id="voiceProgress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio progress" oninput="seekVoice(this.value)"><div class="voice-time"><span id="voiceCurrent">0:00</span><span id="voiceDuration">--:--</span></div></div></div><audio id="voiceAudio" preload="metadata" src="for-oybek.m4a">Your browser does not support audio playback.</audio></div>
+<div class="photo-lightbox" id="photoLightbox" onclick="lightboxBackdrop(event)" aria-label="Photograph viewer"><button class="photo-close" type="button" onclick="closePhoto()" aria-label="Close">×</button><button class="photo-prev" type="button" onclick="changePhoto(-1)" aria-label="Previous photo">‹</button><img id="lightboxImage" src="miss-me-photo-01.webp" alt="Enlarged photograph"><button class="photo-next" type="button" onclick="changePhoto(1)" aria-label="Next photo">›</button><div class="photo-count" id="photoCount">1 / 10</div></div>
+<div class="paper-bottom">✧ · ♡ · ✧</div>
+<button class="close-btn" onclick="closeLetter()">BACK TO THE LETTERS</button>
+</article>
+</div>
+<script>
+const letters = [
+  {
+    "title": "Open when you're sad",
+    "text": "I want to tell you something: l don't want you to pretend like you're fine or happy when you're actually sad. I want you to be yourself with me. Whom are you supposed to share your sadness, grief with if not me\nI want to remind you again: I'll be next to you in both your sad and happy moments. Even if l cannot help you, l'm ready to share my life with you as your trustful person who is going through everything with you and who can make you feel better."
+  },
+  {
+    "title": "Open when you feel lonely",
+    "text": "Sometimes, even when I'm talking to you, I still feel lonely. Not because you've disappointed me or because I don't feel comfortable with you (in fact, you make me feel like the happiest woman in the world). It's simply and solely because you're thousands of kilometres away from me.\n\nAnd I know that sometimes you get caught up in this feeling, too. Almost every day, every minute, every second, I curse the distance between us and our fate because I can't be by your side and help you escape that emptiness.\n\nI wish I could be there with you, hold you tightly in my arms and cover you with kisses.\n\nOne day, all those dreams we've been wishing would come true will finally become reality. Until then, and even after that, I'll be by your side, together with you.\n\nMy dearest."
+  },
+  {
+    "title": "Open when you're angry",
+    "text": "You know how much I love you, and how much I'm trying to make things better for our love and for both of us, because you deserve the best. But sometimes, without even realizing it, I don't treat you the right way, and I use hurtful words. And naturally, you get angry and feel hurt because of it. I have nothing to say against that. You can be as angry with me as you want, you can feel hurt, and we can have little arguments between us. After all, we started this relationship knowing that these things might happen and with the intention of improving ourselves and making efforts to build healthier communication and a healthier relationship. I'm really happy that I made such a decision with you and that we share the same mindset.\n\nI just want to ask you to do one little thing for me. When you get angry or feel hurt, please don't just say \"okay\", \"whatever\", or \"I see\" and leave it at that. Don't go silent or shut yourself away. Because I can't understand exactly what made you angry. I keep thinking about it endlessly. Sometimes I even spend sleepless nights worrying about you, but still, I can't figure out the exact reason. Please, if you can, either ask me about it right then or, if you're afraid it might turn into an argument, wait until you've collected yourself and calmed down. Then ask me why I said those words, why I chose to use them, and what I actually meant by them. Ask me to explain myself and let me express my thoughts fully and in detail.\n\nLife is already difficult. We get exhausted and tired of everything for different reasons, and I don't want you to experience additional frustration because of me. I don't want to become another source of stress in your life. I wish that would never happen. All I want is to be your comfort zone, the place where you can rest, leave your exhaustion behind, calm down, feel like yourself and be comfortable.\n\nAs you know, I'm also quite aggressive and emotional. Even the smallest words can get under my skin, make me lose my temper, and cause me to hurt the person in front of me without thinking. That's why I've always wished to be with someone with whom we could understand each other, let things go when necessary, and do even more than our best to build a sweet, warm family together.\n\nYou're that person. The man who matches my dreams so perfectly, the one who has mysteriously followed me in my dreams and imagination, standing around me, beside me, in front of me and behind me, making me feel safe and comfortable. You're that man, my love.\n\nI'll try to do even more than I'm capable of for you. I just hope you'll remember these words even when you're angry. You're so important to me. You're half of my heart and soul. Only God knows how much I blame myself whenever I see you disappointed or hurt. And only God knows how I find myself crying uncontrollably, sobbing, when I hear your trembling, sad and somewhat irritated voice.\n\nRemember the words of your Sama, who fell in love with you simply because you're you."
+  },
+  {
+    "title": "Open when you need motivation and support",
+    "text": "In this letter, I plan to give you the motivation you need. Actually, I don't think there's anyone worse than me at motivating others, because I never know what to say. But I'll try my best for you. If I can't be the one to motivate you, then who will? That's why I also want to become one of your sources of motivation. As you can see, I have no other wish than to be everything to you, both the things you need and even the things you don't need.\n\nI see how hard you work, how enthusiastically and determinedly you strive for us to be together, how you do your very best, and how tired and exhausted you sometimes become because of it. And it makes me so emotional. Why? Because I have someone like you: a serious-minded, hardworking, caring, loving man who is ready to do everything for us. You're someone I can rely on. Someone with whom I want to build our life together and paint our future with beautiful colours. You're the boy who managed to make me believe in true love. You're the only person I can imagine as my future husband. You're the only man who makes me want to say, \"I'm madly in love with this boy,\" and dream about having children together. I can see all of this in the sparkle of your eyes, in those shining eyes that fill me with hope for our future.\n\nI see all the effort you put in and the time you make for me, even when you barely have a moment to talk. It makes me admire you even more, love you more deeply and fall even more madly in love with you. I see your face in everything I think about and imagine, and I can feel your warmth.\n\nBut there's something I want you to know. Please don't sacrifice yourself or wear yourself out for me or for us. As much as I want to be with you, I also want you to enjoy this life and your own life. You're still so young, and besides, you're the person I love. I don't want the person I love to take every burden and responsibility upon himself and become emotionally and physically exhausted before his time. I simply cannot accept that. I'm neither foolish, heartless nor shameless enough to turn a blind eye to it. Please, take care of yourself for both of us until I come to you.\n\nI'll always be behind you. I'll be the support you can lean on, the shoulder you can rest your head on and find peace. Even if nobody believes in you, I will. Even if nobody trusts you, I will. Even if others put their trust in you for their own benefit and eventually throw that trust in your face when they realise you're not the person they wanted you to be, I'll continue trusting you wholeheartedly, sincerely, lovingly and without expecting anything in return.\n\nEven if people tell you, \"You can't do this. You won't make it. You're this, you're that. Change. Be like us. You can't do anything. You haven't achieved anything in your life,\" I'll still support you. I'll be the support you need. I'll believe in you, try to encourage you and give you the motivation you need. I'll always be with you. I'll be here, waiting for you. I'll be here whether you need me or not.\n\nAnd then, when we're finally together, I'll be right beside you, constantly hovering around you, holding you tightly in my arms and making you feel my trust and belief in you. I'll support you physically, too, and show you all of this through my actions and behaviour. Because I know what kind of person you are. I believe that you can overcome anything if you set your mind to it. I can feel how pure, sweet and warm your heart is. I hear all your hopes, dreams and those lovely thoughts you have about the beautiful future you're planning.\n\nAnd I'm ready to become your biggest supporter.\n\nBut still, please don't exhaust yourself too much. Because your happiness, well-being and health mean more to me than anything else. Because you're the most important part of my life. If you're not happy, then how could I possibly be happy?!"
+  },
+  {
+    "title": "Open when you need a smile",
+    "text": "You know what just came to my mind? One of our old memories. Actually, calling it a memory might not be quite right. It would be more appropriate to call it one of our silly moments.\n\nDo you remember? During our first relationship, I used to send you K-pop idols' videos and videos of Koreans, telling you how much I admired them, talking about my crushes in those groups and praising how handsome and cute they were. You know about my past Korean obsession.\n\nDo you remember how you would always get annoyed, become irritated and jealous of me? Eventually, you said, \"Sama, don't send me these things. I don't like them.\"\n\nDo you remember? Then, on another day, we somehow started talking about Korean beauty standards, and you said, \"They become beautiful through plastic surgery. If they wiped all the makeup off their faces, they wouldn't even look like themselves.\"\n\nDoes that ring a bell? Maybe you don't remember, but I remember it as if it happened yesterday.\n\nActually, I don't like it when someone gets jealous over me, but the annoyance, irritation and jealousy in your voice used to amuse me. Even now, whenever I remember it, it makes me smile. I hope remembering it will make you smile, too, because making you smile is my main goal right now.\n\nIf that didn't make you smile either, I'll tell you another story.\n\nOne evening, we were texting, as usual. Maybe it was nighttime. Then you sent me a screenshot. A woman whose profile picture showed her wearing tiny shorts or swimsuit had either liked your post or followed your account . You sent it to me, trying to make me jealous. I understood what you were trying to do, so I pretended to get jealous and made a whole unnecessary drama out of it. But, in reality, I was laughing behind the screen.\n\nI mean, how could I possibly get jealous of you? Why would I?\n\nWell, it's true that I get jealous of you now. Even the thought of you being with someone other than me drives me absolutely crazy. So, if you don't want to die, don't try to make me jealous. Don't you even dare think about another girl.\n\nYou're far away from me now, so you're in a safe place. But after we get married, I'll make you regret it by pinching that little hazelnut nose of yours!\n\nBut I wasn't like this before. I didn't know how to be jealous of someone. I used to think, \"This person already loves me, and I trust him. So why should I be jealous?\"\n\nThat's why I only pretended to be jealous.\n\nThen, the next morning, when I replied to your message, you became worried. You asked me what had happened, but I said nothing, because nothing had actually happened.\n\nBut you wouldn't let it go. You kept asking, and eventually you said, \"I know why you're acting like this. It's because of what happened yesterday. I'm sorry. Please forgive me. I was only joking with you. Don't go silent. Tell me what's wrong and how you feel.\"\n\nHonestly, I was a little shocked because I hadn't even been thinking about what happened the previous day. But your caring nature and the way you worried about me melted my heart, softened me and brought a smile to my face.\n\nNow, whenever I remember that moment, I just want to hold you tightly and shower you with kisses. I want to stroke your hair and mess it up, rest my head against your chest and listen to your heartbeat. I want to fall asleep on your shoulder, feeling your scent and kissing your neck.\n\nIf that didn't make you smile either, then I have nothing more to say. What an ungrateful person you are! SMILE!!!\n\nFine. Whatever. I'll just tickle you in the future and make you laugh until you can't breathe. I'll drive you into fits of laughter with my silly actions and my laughter. Just you wait and see!\n\nAnd there's one more thing I want to emphasise once again.\n\nA smile suits you so well. I've seen so many people smile, but you're different. You're already adorable, and smiling makes you even more adorable. Whenever I see you smile, I can't help but smile, too.\n\nI hope I'll always get to see you smiling."
+  },
+  {
+    "title": "Open when you miss me",
+    "text": ""
+  }
+];
+
+const sky = document.getElementById("sky");
+
+// 1. Parıldayan ulduzlar
+for (let i=0; i<120; i++) {
+  const star = document.createElement("span");
+  star.className = "star";
+  star.style.left = Math.random()*100 + "%";
+  star.style.top = Math.random()*100 + "%";
+  star.style.setProperty("--dur", (1.8 + Math.random()*3.8) + "s");
+  star.style.animationDelay = (-Math.random()*5) + "s";
+  if (Math.random() > .8) { star.style.width="3px"; star.style.height="3px"; }
+  sky.appendChild(star);
+}
+
+// 2. Havada süzülən işıltılar (stardust / fireflies)
+for (let i=0; i<26; i++) {
+  const mote = document.createElement("span");
+  mote.className = "glow-mote";
+  const size = 4 + Math.random()*6;
+  mote.style.width = size + "px";
+  mote.style.height = size + "px";
+  mote.style.left = Math.random()*100 + "%";
+  mote.style.top = (15 + Math.random()*80) + "%";
+  mote.style.setProperty("--mdur", (7 + Math.random()*7) + "s");
+  mote.style.setProperty("--mdelay", (-Math.random()*10) + "s");
+  sky.appendChild(mote);
+}
+
+// 3. Uçan / Axan ulduzlar (shooting stars)
+const shootingConfigs = [
+  { top: "8%", left: "88%", dur: "6.5s", delay: "1s" },
+  { top: "18%", left: "62%", dur: "8.2s", delay: "4.2s" },
+  { top: "6%", left: "45%", dur: "9.5s", delay: "7.5s" },
+  { top: "28%", left: "95%", dur: "7.4s", delay: "11s" }
+];
+shootingConfigs.forEach(cfg => {
+  const sStar = document.createElement("span");
+  sStar.className = "shooting-star";
+  sStar.style.top = cfg.top;
+  sStar.style.left = cfg.left;
+  sStar.style.setProperty("--sdur", cfg.dur);
+  sStar.style.setProperty("--sdelay", cfg.delay);
+  sky.appendChild(sStar);
+});
+
+let currentPhoto=0;const photoFiles=Array.from({length:10},(_,i)=>`miss-me-photo-${String(i+1).padStart(2,"0")}.webp`);function openPhoto(i){currentPhoto=i;updatePhoto();document.getElementById("photoLightbox").classList.add("show")}function updatePhoto(){document.getElementById("lightboxImage").src=photoFiles[currentPhoto];document.getElementById("photoCount").textContent=`${currentPhoto+1} / ${photoFiles.length}`}function changePhoto(d){currentPhoto=(currentPhoto+d+photoFiles.length)%photoFiles.length;updatePhoto()}function closePhoto(){document.getElementById("photoLightbox").classList.remove("show")}function lightboxBackdrop(e){if(e.target.id==="photoLightbox")closePhoto()}function toggleVoice(){const a=document.getElementById("voiceAudio");if(a.paused)a.play().catch(()=>{});else a.pause()}function seekVoice(v){const a=document.getElementById("voiceAudio");if(Number.isFinite(a.duration)&&a.duration>0)a.currentTime=Number(v)/100*a.duration}function fmtTime(v){if(!Number.isFinite(v))return "--:--";return `${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,"0")}`}const voiceAudioEl=document.getElementById("voiceAudio");voiceAudioEl.addEventListener("loadedmetadata",()=>document.getElementById("voiceDuration").textContent=fmtTime(voiceAudioEl.duration));voiceAudioEl.addEventListener("timeupdate",()=>{document.getElementById("voiceCurrent").textContent=fmtTime(voiceAudioEl.currentTime);document.getElementById("voiceProgress").value=voiceAudioEl.duration?voiceAudioEl.currentTime/voiceAudioEl.duration*100:0});voiceAudioEl.addEventListener("play",()=>{document.getElementById("voicePlayIcon").textContent="Ⅱ";document.getElementById("voicePlay").setAttribute("aria-label","Pause voice recording")});voiceAudioEl.addEventListener("pause",()=>{document.getElementById("voicePlayIcon").textContent="▶";document.getElementById("voicePlay").setAttribute("aria-label","Play voice recording")});voiceAudioEl.addEventListener("ended",()=>{document.getElementById("voiceProgress").value=0;document.getElementById("voiceCurrent").textContent="0:00"});let touchStartX=0;document.getElementById("photoLightbox").addEventListener("touchstart",e=>touchStartX=e.changedTouches[0].screenX,{passive:true});document.getElementById("photoLightbox").addEventListener("touchend",e=>{let dx=e.changedTouches[0].screenX-touchStartX;if(Math.abs(dx)>45)changePhoto(dx<0?1:-1)},{passive:true});
+let openingTimer;
+function openLetter(index) {
+  const cards = document.querySelectorAll(".envelope-card");
+  const card = cards[index];
+
+  card.classList.add("breaking");
+
+  setTimeout(() => {
+    card.classList.add("opening");
+  }, 180);
+
+  clearTimeout(openingTimer);
+  openingTimer = setTimeout(() => {
+    document.getElementById("paperTitle").textContent = letters[index].title;
+    document.getElementById("paperText").textContent = letters[index].text;
+    const voicePlayer = document.getElementById("voicePlayer");
+    const voiceAudio = document.getElementById("voiceAudio");
+    const missGallery = document.getElementById("missGallery");
+    voicePlayer.hidden = index !== 5;
+    missGallery.hidden = index !== 5;
+    if (index !== 5) { voiceAudio.pause(); voiceAudio.currentTime = 0; }
+    document.getElementById("letterOverlay").classList.add("show");
+    document.body.style.overflow = "hidden";
+  }, 820);
+}
+
+function closeLetter() {
+  const voiceAudio = document.getElementById("voiceAudio");
+  voiceAudio.pause();
+  voiceAudio.currentTime = 0;
+  document.getElementById("voicePlayer").hidden = true;
+  document.getElementById("letterOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+  document.querySelectorAll(".envelope-card").forEach(card => {
+    card.classList.remove("opening", "breaking");
+  });
+}
+
+function overlayClick(event) {
+  if (event.target.id === "letterOverlay") closeLetter();
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") { closePhoto(); closeLetter(); }
+  if (event.key === "ArrowRight" && document.getElementById("photoLightbox").classList.contains("show")) changePhoto(1);
+  if (event.key === "ArrowLeft" && document.getElementById("photoLightbox").classList.contains("show")) changePhoto(-1);
+});
+</script>
+</body>
+</html>

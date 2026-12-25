@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#140c22">
+<title>A Secret Place</title>
+<style>
+:root{--bg:#140c22;--panel:#241637;--text:#fff0fa;--muted:#d8c6e4;--pink:#f2bce7;--lilac:#d9b9ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0%,#54346d66,transparent 55%),linear-gradient(155deg,#10091b,#211331 58%,#10091b);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(1px 1px at 12% 20%,#fff 98%,transparent),radial-gradient(1px 1px at 76% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 35% 75%,#eacbff 98%,transparent),radial-gradient(1px 1px at 88% 82%,#fff 98%,transparent);background-size:230px 230px;animation:stars 4s ease-in-out infinite alternate}
+@keyframes stars{to{opacity:.8}}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:28px 14px;align-items:center;justify-content:center}
+.screen.active{display:flex;animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{width:min(100%,560px);padding:32px 22px;text-align:center;border:1px solid #d8b7f344;border-radius:25px;background:linear-gradient(145deg,#302044ee,#1a1029f2);box-shadow:0 18px 65px #0006}
+.eyebrow,.chapter{font:11px Arial,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:#d9b9ff}
+h1{font-size:clamp(34px,8vw,48px);font-weight:normal;margin:14px 0;color:#fff0fa}
+h2{font-size:clamp(24px,6vw,33px);font-weight:normal;line-height:1.25;margin:17px 0}
+p{font-size:16px;line-height:1.65;color:#e5d8ed;max-width:460px;margin:12px auto}
+.small{font-size:13px;color:#cbb8d9}
+.moon{font-size:43px;margin-bottom:12px;color:#f6e5ff;text-shadow:0 0 22px #e5bdff}
+.gate{height:105px;width:100px;margin:22px auto;border:2px solid #e5caffaa;border-bottom:0;border-radius:60px 60px 0 0;box-shadow:0 0 28px #c68cff55;position:relative}
+.gate:after{content:"✦";position:absolute;inset:30px 0 auto;font-size:35px;color:#fff0ff;text-shadow:0 0 15px #fff}
+button{font-family:Georgia,serif;cursor:pointer}
+.main-btn{margin-top:20px;padding:14px 23px;border:1px solid #f1d9ff;border-radius:30px;background:linear-gradient(100deg,#e7c8f7,#f4cbe4);color:#281735;font-size:13px;letter-spacing:1px;font-weight:bold}
+.answer-input{display:block;width:min(100%,330px);margin:22px auto 8px;padding:14px;border:1px solid #d9b9ff77;border-radius:12px;background:#10091b99;color:white;text-align:center;font-size:16px}
+.feedback{min-height:24px;color:#ffd0e6;font-size:14px}
+.option-list{display:grid;gap:12px;margin:25px auto 0;max-width:480px}
+.option{display:flex;align-items:flex-start;gap:12px;width:100%;padding:15px;border:1px solid #e1c7f344;border-radius:15px;background:#ffffff09;color:#fff0fa;text-align:left;font-size:15px;line-height:1.5}
+.option:active{background:#e2baf522}.option:disabled{opacity:.58;cursor:default}
+.letter{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#dcbafc25;color:#f5ddff;font:13px Arial,sans-serif}
+.reaction{display:none;margin:25px auto 0;padding:22px 8px 0;border-top:1px solid #e3c4f333}
+.reaction.show{display:block;animation:fade .45s ease both}
+.reaction p{font-size:17px}
+.reaction.correct h2{color:#ffd9f4;text-shadow:0 0 18px #ee9cdd88}
+.reaction.wrong h2{color:#ff9a62;text-shadow:0 0 18px #ff3e1e99}
+.try-btn{margin-top:10px;padding:12px 20px;border:1px solid #ffc08b88;border-radius:25px;background:#3c1b24;color:#ffe0c7;letter-spacing:1px}
+.flower-area{height:116px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative}
+.flower{width:78px;height:78px;filter:drop-shadow(0 0 9px #f2a9e6);animation:flower-dance 2.8s ease-in-out infinite}
+.flower.secondary{width:47px;height:47px;opacity:.8;animation-delay:.6s}
+@keyframes flower-dance{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-8px) rotate(8deg) scale(1.07)}}
+.petal{fill:url(#petals);stroke:#ffe9ff;stroke-width:1.2}.core{fill:#fff8ff;filter:drop-shadow(0 0 5px white)}
+.spark{position:absolute;color:#fff1ff;animation:sparkle 1.8s ease-in-out infinite}
+.spark.a{left:13%;top:12%}.spark.b{right:15%;top:20%;animation-delay:.6s}.spark.c{left:23%;bottom:5%;animation-delay:1s}.spark.d{right:24%;bottom:7%;animation-delay:1.3s}
+@keyframes sparkle{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(45deg)}}
+.fire-area{height:126px;position:relative;display:flex;align-items:center;justify-content:center;overflow:visible}
+.flame{position:relative;width:68px;height:98px;transform-origin:50% 95%;filter:drop-shadow(0 0 9px #ff5922) drop-shadow(0 0 22px #e52c16);animation:rage .32s ease-in-out infinite alternate}
+.flame:before{content:"";position:absolute;inset:4px 5px 0;background:linear-gradient(160deg,#fff4ae 0%,#ffc04c 25%,#ff6c20 58%,#d91d20 100%);clip-path:polygon(50% 0,63% 24%,87% 13%,79% 42%,100% 60%,82% 100%,18% 100%,0 64%,22% 44%,17% 24%,39% 34%);border-radius:50%;transform:rotate(4deg)}
+.flame:after{content:"";position:absolute;left:23px;bottom:0;width:28px;height:53px;background:linear-gradient(#fffbd0,#ffd45a 55%,#ff7926);clip-path:polygon(50% 0,80% 35%,100% 65%,72% 100%,20% 100%,0 65%,28% 35%);animation:inner .25s ease-in-out infinite alternate}
+@keyframes rage{from{transform:rotate(-8deg) scale(.95,1.03)}to{transform:rotate(8deg) scale(1.08,.95)}}
+@keyframes inner{from{transform:scale(.85) translateX(-2px)}to{transform:scale(1.08) translateX(2px)}}
+.ember{position:absolute;width:5px;height:8px;border-radius:50%;background:#ffb44e;box-shadow:0 0 9px #ff5426;opacity:0;animation:rise 1.7s linear infinite}
+.ember.e1{left:37%;bottom:8%;animation-delay:0s}.ember.e2{left:59%;bottom:5%;animation-delay:.5s}.ember.e3{left:45%;bottom:12%;animation-delay:1s}.ember.e4{left:65%;bottom:0;animation-delay:1.3s}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(17px,-105px) scale(0)}}
+.heart-break-area{height:112px;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible}
+.broken-heart{width:88px;height:82px;position:relative;filter:drop-shadow(0 0 10px #ff345f) drop-shadow(0 0 22px #e20d3d);animation:heartPulse .55s ease-in-out infinite alternate}
+.broken-heart svg{width:100%;height:100%;overflow:visible}
+.heart-left{fill:#ff315b;stroke:#ffb0c0;stroke-width:1.5;transform-origin:48px 44px;animation:heartLeft .8s ease-in-out infinite alternate}
+.heart-right{fill:#bd123e;stroke:#ff8aa4;stroke-width:1.5;transform-origin:48px 44px;animation:heartRight .8s ease-in-out infinite alternate}
+.heart-crack{fill:none;stroke:#fff0f3;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 3;animation:crackFlash .55s steps(2,end) infinite}
+.heart-shard{position:absolute;width:9px;height:13px;background:linear-gradient(145deg,#ff9aad,#e91d4e);clip-path:polygon(50% 0,100% 45%,45% 100%,0 48%);filter:drop-shadow(0 0 5px #ff315b);opacity:0;animation:shardFly 1.25s ease-out infinite}
+.heart-shard.s1{left:30%;top:36%;--dx:-32px;--dy:-34px;animation-delay:0s}.heart-shard.s2{right:29%;top:30%;--dx:37px;--dy:-29px;animation-delay:.25s}.heart-shard.s3{left:42%;bottom:16%;--dx:-15px;--dy:38px;animation-delay:.5s}.heart-shard.s4{right:40%;bottom:20%;--dx:23px;--dy:31px;animation-delay:.75s}
+@keyframes heartPulse{to{transform:scale(1.07) rotate(-2deg)}}@keyframes heartLeft{to{transform:translate(-5px,-2px) rotate(-8deg)}}@keyframes heartRight{to{transform:translate(6px,2px) rotate(9deg)}}@keyframes crackFlash{50%{opacity:.25}}
+@keyframes shardFly{0%,15%{opacity:0;transform:translate(0,0) rotate(0) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(150deg) scale(.2)}}
+.screen.active.shake{animation:phoneShake .62s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center center}
+@keyframes phoneShake{0%,100%{transform:translate3d(0,0,0) rotate(0)}10%,50%,90%{transform:translate3d(-7px,0,0) rotate(-.7deg)}20%,60%{transform:translate3d(7px,0,0) rotate(.7deg)}30%,70%{transform:translate3d(-5px,0,0) rotate(-.45deg)}40%,80%{transform:translate3d(5px,0,0) rotate(.45deg)}}
+
+.pulse-heart-area{height:112px;display:flex;align-items:center;justify-content:center;position:relative}
+.pulse-heart{width:88px;height:82px;filter:drop-shadow(0 0 10px #ff79bd) drop-shadow(0 0 24px #ff3f91);animation:warmBeat .82s ease-in-out infinite}
+.pulse-heart path{fill:url(#warmHeart);stroke:#ffd9ed;stroke-width:1.5}
+@keyframes warmBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.16)}28%{transform:scale(1)}42%{transform:scale(1.11)}60%{transform:scale(1)}}
+.cry-area{height:126px;display:flex;align-items:center;justify-content:center;position:relative;gap:10px}
+.cry-face{font-size:54px;filter:drop-shadow(0 0 12px #9bcfff);animation:sadBob 1.15s ease-in-out infinite}
+.tear{position:absolute;width:8px;height:17px;border-radius:70% 30% 65% 65%;background:linear-gradient(#e8f8ff,#68bfff);box-shadow:0 0 10px #7bcaff;opacity:0;animation:tearFall 1.25s ease-in infinite}
+.tear.t1{left:43%;top:48%;animation-delay:0s}.tear.t2{left:57%;top:48%;animation-delay:.55s}.tear.t3{left:49%;top:35%;animation-delay:.85s}
+@keyframes sadBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes tearFall{0%{opacity:0;transform:translateY(-2px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translateY(48px) scale(.9)}}
+#rose-rain{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.falling-rose{position:absolute;top:-45px;left:var(--left);width:17px;height:17px;opacity:0;animation:roseFall var(--duration) linear var(--delay) forwards;filter:drop-shadow(0 0 7px #ffb7d8)}
+.falling-rose:before{content:'✿';display:block;color:#ffc4df;font-size:21px;text-shadow:0 0 8px #ff82bb}
+@keyframes roseFall{0%{opacity:0;transform:translate3d(0,-20px,0) rotate(0) scale(.7)}10%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),110vh,0) rotate(650deg) scale(1.1)}}
+.ultimate-heart-area{height:104px;display:flex;justify-content:center;align-items:center}
+.ultimate-heart{width:78px;height:72px;filter:drop-shadow(0 0 12px #ff8bba) drop-shadow(0 0 28px #ffb36b);animation:warmBeat .72s ease-in-out infinite}
+.ultimate-heart path{fill:url(#ultimateHeartGradient);stroke:#ffe8d5;stroke-width:1.4}
+
+
+.nickname-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:25px auto 0;max-width:470px}
+.nickname-item{min-width:0}.nickname-card{width:100%;min-height:62px;padding:14px 10px;border:1px solid #e1c7f366;border-radius:15px;background:linear-gradient(145deg,#ffffff12,#d9b9ff0b);color:#fff0fa;font-size:15px;letter-spacing:.3px;box-shadow:0 5px 18px #0002;transition:transform .2s,border-color .2s,background .2s}
+.nickname-card:active{transform:scale(.97);background:#e2baf522}
+.nickname-card.open{border-color:#f2bce7;background:linear-gradient(145deg,#f2bce722,#d9b9ff18)}
+.nickname-detail{display:none;margin-top:7px;margin-top:-5px;padding:14px 13px;border:1px solid #f2bce755;border-radius:13px;background:#10091b99;color:#f5e6f3;font-size:14px;line-height:1.6;text-align:center;animation:fade .3s ease both}
+.nickname-detail.show{display:block}
+.nickname-hint{font-size:13px;color:#cbb8d9;margin-top:8px}
+@media(max-width:390px){.nickname-grid{gap:9px}.nickname-card{font-size:14px;padding:12px 7px}}
+
+@media(max-width:390px){.panel{padding:27px 16px}.option{font-size:14px;padding:13px}}
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.star{position:absolute;display:block;width:var(--size,3px);height:var(--size,3px);left:var(--x);top:var(--y);border-radius:50%;background:#fff9ff;box-shadow:0 0 5px 1px #f5dfff,0 0 12px 2px #cda6ff;opacity:.2;transform:scale(.65);animation:starGlow var(--duration,3s) ease-in-out var(--delay,0s) infinite}
+.star.cross:before,.star.cross:after{content:"";position:absolute;left:50%;top:50%;background:inherit;transform:translate(-50%,-50%);border-radius:3px}
+.star.cross:before{width:1px;height:calc(var(--size,3px)*4.5)}.star.cross:after{height:1px;width:calc(var(--size,3px)*4.5)}
+@keyframes starGlow{0%,100%{opacity:.16;transform:scale(.55) rotate(0);filter:brightness(.85)}45%{opacity:1;transform:scale(1.35) rotate(35deg);filter:brightness(1.5)}60%{opacity:.72;transform:scale(.95) rotate(55deg)}}
+#fireworks-layer{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.firework-burst{position:absolute;left:var(--fx);top:var(--fy);width:8px;height:8px;border-radius:50%;animation:burstFade 1.25s ease-out forwards}
+.firework-burst i{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;background:var(--color);box-shadow:0 0 8px var(--color),0 0 15px var(--color);transform:rotate(var(--angle)) translateY(0) scale(.65);animation:fireworkRay 1.05s cubic-bezier(.12,.7,.25,1) forwards;animation-delay:var(--delay,0s)}
+@keyframes fireworkRay{0%{opacity:1;transform:rotate(var(--angle)) translateY(0) scale(.5)}72%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(var(--distance)) scale(.05)}}
+@keyframes burstFade{0%,75%{opacity:1}100%{opacity:0}}
+
+/* OUR LITTLE CHAOS — classified archive */
+.archive-screen{background:radial-gradient(ellipse at 50% 0%,#4a245d66,transparent 55%),linear-gradient(160deg,#090711,#171020 48%,#090711)}
+.archive-wrap{width:min(100%,680px);padding:24px 15px 40px}
+.archive-header{position:relative;padding:25px 17px 22px;margin-bottom:20px;border:1px solid #b79ac044;background:linear-gradient(135deg,#21172b,#100d18);box-shadow:0 15px 45px #0008}
+.archive-stamp{display:inline-block;padding:6px 11px;border:1px solid #c9a6b8;color:#e8b6c9;font:10px Arial,sans-serif;letter-spacing:3px;transform:rotate(-3deg)}
+.archive-header h1{font-size:clamp(31px,8vw,44px);letter-spacing:2px;margin:18px 0 8px;color:#f2e4ef}
+.archive-header p{font-size:14px;color:#bcaec4}
+.archive-rule{height:1px;background:linear-gradient(90deg,transparent,#b99bbd88,transparent);margin:18px 0}
+.archive-meta{display:flex;justify-content:space-between;gap:10px;color:#a99ab2;font:10px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.case-file{position:relative;min-height:150px;padding:15px 12px 13px;border:1px solid #bca4a044;border-radius:4px 12px 5px 5px;background:linear-gradient(145deg,#30233a,#1d1726 70%);color:#f5e9ef;text-align:left;box-shadow:0 9px 22px #0006;overflow:hidden;transition:transform .2s,border-color .2s}
+.case-file:before{content:"";position:absolute;left:0;top:0;width:45%;height:7px;background:#96738d;border-radius:0 0 5px 0}
+.case-file:nth-child(2n){transform:rotate(1deg);background:linear-gradient(145deg,#332536,#201724)}
+.case-file:nth-child(3n){transform:rotate(-1deg)}
+.case-file:active{transform:scale(.97) rotate(0);border-color:#e6c3d8}
+.file-top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px;color:#c9a9bb;font:9px Arial,sans-serif;letter-spacing:1.8px}
+.file-seal{width:27px;height:27px;border:1px solid #b98fa9;border-radius:50%;display:grid;place-items:center;color:#e8bfd3;font:11px Georgia,serif}
+.case-file strong{display:block;font-size:15px;line-height:1.35;letter-spacing:.6px;font-weight:normal;min-height:42px}
+.file-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:9px;border-top:1px dashed #bca4a055;color:#a99bab;font:9px Arial,sans-serif;letter-spacing:1.4px}
+.file-status{color:#d7a8bd}
+.archive-back{margin:19px 0 0;padding:10px 15px;border:1px solid #b99bbd66;border-radius:20px;background:#17101f;color:#e9d8e8;font-size:12px;letter-spacing:1px}
+.case-modal{display:none;position:fixed;inset:0;z-index:30;background:#05040bd9;padding:18px 12px;overflow-y:auto;align-items:center;justify-content:center;backdrop-filter:blur(7px)}
+.case-modal.show{display:flex;animation:fade .25s ease both}
+.case-paper{position:relative;width:min(100%,570px);max-height:88vh;overflow-y:auto;padding:25px 19px 22px;background:linear-gradient(145deg,#eee4d5,#d9cbb9);color:#261d29;border:1px solid #fff7e8;box-shadow:0 20px 70px #000b}
+.case-paper:before{content:"";position:absolute;inset:8px;border:1px solid #8e6d7955;pointer-events:none}
+.paper-top{position:relative;display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:13px;border-bottom:1px solid #9a7e8a66;color:#705766;font:10px Arial,sans-serif;letter-spacing:2px}
+.paper-title{position:relative;margin:22px 0 15px;color:#3a2938;font-size:clamp(22px,6vw,30px);line-height:1.2;font-weight:normal}
+.paper-text{position:relative;white-space:pre-wrap;text-align:left;font-family:Georgia,serif;font-size:15px;line-height:1.72;color:#352b34}
+.paper-close{position:relative;margin-top:22px;padding:11px 19px;border:1px solid #72576b;border-radius:20px;background:#35263a;color:#f7eaf1;font:11px Arial,sans-serif;letter-spacing:1.5px}
+.paper-note{position:relative;margin-top:13px;color:#806d7a;font:10px Arial,sans-serif;letter-spacing:1px;text-align:center}
+@media(max-width:390px){.case-grid{gap:9px}.case-file{min-height:145px;padding:13px 10px}.case-file strong{font-size:13px}.file-top,.file-bottom{font-size:8px}.paper-text{font-size:14px;line-height:1.65}}
+
+</style>
+</head>
+<body>
+<div id="starfield" aria-hidden="true"></div>
+<div id="fireworks-layer" aria-hidden="true"></div>
+<div id="rose-rain" aria-hidden="true"></div>
+
+<section class="screen active" id="welcome"><div class="panel">
+ <div class="moon">☾</div><div class="eyebrow">A little universe, just for you</div><div class="gate"></div><h1>A Secret Place</h1>
+ <p>Somewhere in this universe, there is a little place made just for you. Welcome, Oybek. But first... you'll have to find your way in.</p>
+ <button class="main-btn" onclick="showScreen('entryPuzzle')">ENTER MY LITTLE UNIVERSE ✦</button>
+</div></section>
+
+<section class="screen" id="entryPuzzle"><div class="panel">
+ <div class="eyebrow">One little question</div><h2>How do I like you to be with me?</h2>
+ <input class="answer-input" id="roughAnswer" placeholder="Your answer..." autocomplete="off">
+ <div class="feedback" id="roughFeedback"></div>
+ <button class="main-btn" onclick="checkRough()">UNLOCK ✦</button>
+</div></section>
+
+<section class="screen" id="entryCorrect"><div class="panel">
+ <div class="eyebrow">You found your way in</div><h1>Awww...</h1>
+ <p>My little cute boy is soo responsible. Shiyincha 🫶🏻</p>
+ <p class="small">You found your way in, Oybek. And this little universe is only getting started.</p>
+ <button class="main-btn" onclick="showScreen('chapter')">CONTINUE ✦</button>
+</div></section>
+
+<section class="screen" id="chapter"><div class="panel">
+ <div class="chapter">Chapter II · The Princess's Little Games</div><h1>Awww... Look who's here!</h1>
+ <p>My knight, my love, my troublemaker, my hero, love of my life... 🫠🌸💘</p>
+ <p>Soo fine... My cutie knight made me proud again. Just as I expected him to. 🫠🌸💘</p>
+ <p>Let's see how you'll handle your princess's little games. 😏🫦❤️‍🔥</p>
+ <button class="main-btn" onclick="showScreen('questionOne')">ACCEPT THE CHALLENGES ✦</button>
+</div></section>
+
+<section class="screen" id="questionOne"><div class="panel">
+ <div class="chapter">The Princess's Little Games · Question 01</div><h2>How did our very first conversation begin?</h2>
+ <div class="option-list" id="options">
+  <button class="option" onclick="answerQuestion('A')"><span class="letter">A</span><span>Saying “Let's improve our English together.”</span></button>
+  <button class="option" onclick="answerQuestion('B')"><span class="letter">B</span><span>Saying “Can we talk in private, if you don't mind? It's not very comfortable for me here.”</span></button>
+  <button class="option" onclick="answerQuestion('C')"><span class="letter">C</span><span>Sending me a long message, deleting it, and saying, “Sorry, I sent that by mistake. It was meant for my friend.”</span></button>
+ </div>
+ <div class="reaction correct" id="correctReaction">
+  <div class="flower-area" aria-hidden="true"><span class="spark a">✧</span><span class="spark b">✦</span><span class="spark c">✧</span><span class="spark d">✦</span>
+   <svg class="flower" viewBox="0 0 100 100"><defs><linearGradient id="petals" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5ff"/><stop offset=".48" stop-color="#f4b8e8"/><stop offset="1" stop-color="#b78be8"/></linearGradient></defs><path class="petal" d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z"/><path class="petal" d="M50 19 L59 41 L81 50 L59 59 L50 81 L41 59 L19 50 L41 41 Z"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle class="core" cx="50" cy="50" r="5"/></svg>
+   <svg class="flower secondary" viewBox="0 0 100 100"><path class="petal" d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle class="core" cx="50" cy="50" r="5"/></svg>
+  </div>
+  <h2>Heeeh?</h2><p>You remember a lot about us, right? My sweet maniac.</p>
+  <button class="main-btn" onclick="showScreen('questionTwo')">Next Question ✦</button>
+ </div>
+ <div class="reaction wrong" id="wrongReaction"><div class="fire-area" aria-hidden="true"><span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><div class="flame"></div></div>
+  <h2>HOW?!</h2><p>How dare you?! Try again, like a good little boy!!!</p><button class="try-btn" onclick="tryAgain()">TRY AGAIN ✦</button>
+ </div>
+</div></section>
+
+<section class="screen" id="questionTwo"><div class="panel">
+ <div class="chapter">The Princess's Little Games · Question 02</div><h2>What did you do when I felt bad and said something rude about myself?</h2>
+ <div class="option-list" id="optionsTwo">
+  <button class="option" onclick="answerQuestionTwo('A')"><span class="letter">A</span><span>You wrote a biography about me and then said “I actually made it for your birthday. But you need to read it right now.”</span></button>
+  <button class="option" onclick="answerQuestionTwo('B')"><span class="letter">B</span><span>You made a video and confessed me.</span></button>
+  <button class="option" onclick="answerQuestionTwo('C')"><span class="letter">C</span><span>You sent “Watermelon Sugar” song by Harry Styles.</span></button>
+ </div>
+ <div class="reaction correct" id="correctReactionTwo"><div class="flower-area" aria-hidden="true"><span class="spark a">✧</span><span class="spark b">✦</span><span class="spark c">✧</span><span class="spark d">✦</span>
+  <svg class="flower" viewBox="0 0 100 100"><defs><linearGradient id="petalsTwo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5ff"/><stop offset=".48" stop-color="#f4b8e8"/><stop offset="1" stop-color="#b78be8"/></linearGradient></defs><path d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z" fill="url(#petalsTwo)" stroke="#ffe9ff" stroke-width="1.2"/><path d="M50 19 L59 41 L81 50 L59 59 L50 81 L41 59 L19 50 L41 41 Z" fill="#fff0ff"/><circle cx="50" cy="50" r="5" fill="#fff"/></svg>
+  <svg class="flower secondary" viewBox="0 0 100 100"><path d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z" fill="url(#petalsTwo)" stroke="#ffe9ff" stroke-width="1.2"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle cx="50" cy="50" r="5" fill="#fff"/></svg>
+ </div><h2>Yaaayyyy...</h2><p>Still can rememberrr...!!!</p>
+  <button class="main-btn" onclick="showScreen('questionThree')">Next Question ✦</button>
+ </div>
+ <div class="reaction wrong" id="wrongReactionTwo">
+  <div class="fire-area" aria-hidden="true"><span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><div class="flame"></div></div>
+  <div class="heart-break-area" aria-hidden="true"><span class="heart-shard s1"></span><span class="heart-shard s2"></span><span class="heart-shard s3"></span><span class="heart-shard s4"></span><div class="broken-heart"><svg viewBox="0 0 100 90" role="presentation"><path class="heart-left" d="M49 78 C39 69 8 48 8 27 C8 8 32 2 46 18 L50 24 L49 78Z"/><path class="heart-right" d="M51 78 C62 68 92 48 92 27 C92 8 68 2 54 18 L50 24 L51 78Z"/><path class="heart-crack" d="M50 22 L43 35 L53 43 L45 54 L53 62 L49 77"/></svg></div></div>
+  <h2>Oh, really?</h2><p>I thought you would remember it. You made me disappointed.</p><button class="try-btn" onclick="tryAgainTwo()">TRY AGAIN ✦</button>
+ </div>
+</div></section>
+
+<section class="screen" id="questionThree"><div class="panel">
+ <div class="chapter">The Princess's Little Games · Question 03</div>
+ <h2>What did we want to watch in our first movie night?</h2>
+ <div class="option-list" id="optionsThree">
+  <button class="option" onclick="answerQuestionThree('A')"><span class="letter">A</span><span>"Suzume" anime, but the website didn't let us, it just kept logging.</span></button>
+  <button class="option" onclick="answerQuestionThree('B')"><span class="letter">B</span><span>"Greenland" movie. But we couldn't watch because of downloading stuff, so we talked for hours instead.</span></button>
+  <button class="option" onclick="answerQuestionThree('C')"><span class="letter">C</span><span>We listened South Korean Pop songs with K-pop and talked for hours.</span></button>
+ </div>
+ <div class="reaction correct" id="correctReactionThree">
+  <div class="flower-area" aria-hidden="true"><span class="spark a">✧</span><span class="spark b">✦</span><span class="spark c">✧</span><span class="spark d">✦</span>
+   <svg class="flower" viewBox="0 0 100 100"><path class="petal" d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z"/><path class="petal" d="M50 19 L59 41 L81 50 L59 59 L50 81 L41 59 L19 50 L41 41 Z"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle class="core" cx="50" cy="50" r="5"/></svg>
+  </div>
+  <h2>Awww...</h2><p>I didn't believe you would remember it.</p>
+  <button class="main-btn" onclick="showScreen('questionFour')">Next Question ✦</button>
+ </div>
+ <div class="reaction wrong" id="wrongReactionThree">
+  <div class="fire-area" aria-hidden="true"><span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><div class="flame"></div></div>
+  <div class="heart-break-area" aria-hidden="true"><span class="heart-shard s1"></span><span class="heart-shard s2"></span><span class="heart-shard s3"></span><span class="heart-shard s4"></span><div class="broken-heart"><svg viewBox="0 0 100 90"><path class="heart-left" d="M49 78 C39 69 8 48 8 27 C8 8 32 2 46 18 L50 24 L49 78Z"/><path class="heart-right" d="M51 78 C62 68 92 48 92 27 C92 8 68 2 54 18 L50 24 L51 78Z"/><path class="heart-crack" d="M50 22 L43 35 L53 43 L45 54 L53 62 L49 77"/></svg></div></div>
+  <h2>Hmm...</h2><p>Okay. No problem. You can try again... .</p><button class="try-btn" onclick="tryAgainThree()">TRY AGAIN ✦</button>
+ </div>
+</div></section>
+
+
+<section class="screen" id="questionFour"><div class="panel">
+ <div class="chapter">The Princess's Little Games · Question 04</div><h2>How did we imagine us in our future wedding before?</h2>
+ <div class="option-list" id="optionsFour">
+  <button class="option" onclick="answerQuestionFour('A')"><span class="letter">A</span><span>We sit in our place anxiously and stare at our phones, send messages each others instead of talking face to face.</span></button>
+  <button class="option" onclick="answerQuestionFour('B')"><span class="letter">B</span><span>We cut our cake, feed each others and just smile.</span></button>
+  <button class="option" onclick="answerQuestionFour('C')"><span class="letter">C</span><span>We talk a lot, smile, laugh and dance with guests.</span></button>
+ </div>
+ <div class="reaction correct" id="correctReactionFour"><div class="flower-area"><span class="spark a">✧</span><span class="spark b">✦</span><span class="spark c">✧</span><span class="spark d">✦</span><svg class="flower" viewBox="0 0 100 100"><path class="petal" d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle class="core" cx="50" cy="50" r="5"/></svg></div>
+  <h2>WoooW. YOU DID IT!</h2><p>I cannot believe.</p><button class="main-btn" onclick="showScreen('questionFive')">Next Question ✦</button>
+ </div>
+ <div class="reaction wrong" id="wrongReactionFour"><div class="fire-area"><span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><div class="flame"></div></div><h2>Ahahaha.</h2><p>I felt disappointed again, but no problem, that's okay. I admit, it's hard to find.</p><button class="try-btn" onclick="tryAgainFour()">TRY AGAIN ✦</button></div>
+</div></section>
+
+<section class="screen" id="questionFive"><div class="panel">
+ <div class="chapter">The Princess's Little Games · Question 05</div><h2>Where did you plan to go for our Honey Moon before?</h2>
+ <div class="option-list" id="optionsFive">
+  <button class="option" onclick="answerQuestionFive('A')"><span class="letter">A</span><span>United Arab Emirates.</span></button>
+  <button class="option" onclick="answerQuestionFive('B')"><span class="letter">B</span><span>China</span></button>
+  <button class="option" onclick="answerQuestionFive('C')"><span class="letter">C</span><span>Singapore</span></button>
+ </div>
+ <div class="reaction correct" id="correctReactionFive"><div class="flower-area"><span class="spark a">✧</span><span class="spark b">✦</span><span class="spark c">✧</span><span class="spark d">✦</span><svg class="flower" viewBox="0 0 100 100"><path class="petal" d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle class="core" cx="50" cy="50" r="5"/></svg></div>
+  <h2>AMAZING!!!</h2><p>You found the right answer. You're incredible.</p><button class="main-btn" onclick="showScreen('questionSix')">Next Question ✦</button>
+ </div>
+ <div class="reaction wrong" id="wrongReactionFive"><div class="fire-area"><span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><div class="flame"></div></div>
+  <div class="pulse-heart-area" aria-hidden="true"><svg class="pulse-heart" viewBox="0 0 100 90"><defs><linearGradient id="warmHeart" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd5e9"/><stop offset=".5" stop-color="#ff75b4"/><stop offset="1" stop-color="#df2677"/></linearGradient></defs><path d="M50 82 C39 70 8 48 8 28 C8 5 36 1 50 23 C64 1 92 5 92 28 C92 48 61 70 50 82Z"/></svg></div>
+  <h2>Okay... .</h2><p>You still did great. Don't lose your hope. You can try again.</p><button class="try-btn" onclick="tryAgainFive()">TRY AGAIN ✦</button>
+ </div>
+</div></section>
+
+<section class="screen" id="questionSix"><div class="panel">
+ <div class="chapter">The Princess's Little Games · Question 06</div><h2>What was our biggest and main dream and still... what's it?</h2>
+ <div class="option-list" id="optionsSix">
+  <button class="option" onclick="answerQuestionSix('A')"><span class="letter">A</span><span>To travel the world together</span></button>
+  <button class="option" onclick="answerQuestionSix('B')"><span class="letter">B</span><span>To reach each others, marry, live together, have our cute family, be amazing parents for our children and do what we dream now.</span></button>
+  <button class="option" onclick="answerQuestionSix('C')"><span class="letter">C</span><span>To meet in the real life and talk a lot face to face, have a great time together.</span></button>
+ </div>
+ <div class="reaction correct" id="correctReactionSix"><div class="flower-area"><span class="spark a">✧</span><span class="spark b">✦</span><span class="spark c">✧</span><span class="spark d">✦</span><svg class="flower" viewBox="0 0 100 100"><path class="petal" d="M50 4 L64 36 L96 50 L64 64 L50 96 L36 64 L4 50 L36 36 Z"/><path d="M50 29 L71 50 L50 71 L29 50 Z" fill="#fff0ff"/><circle class="core" cx="50" cy="50" r="5"/></svg></div>
+  <div class="ultimate-heart-area" aria-hidden="true"><svg class="ultimate-heart" viewBox="0 0 100 90"><defs><linearGradient id="ultimateHeartGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c7"/><stop offset=".48" stop-color="#ff9fc9"/><stop offset="1" stop-color="#ed4d91"/></linearGradient></defs><path d="M50 82 C39 70 8 48 8 28 C8 5 36 1 50 23 C64 1 92 5 92 28 C92 48 61 70 50 82Z"/></svg></div>
+  <h2>Awww... .</h2><p>Yes... That's true. I believed you would find, my lovely man.</p>
+   <button class="main-btn" onclick="showScreen('afterQuestions')">Next ✦</button>
+ </div>
+ <div class="reaction wrong" id="wrongReactionSix"><div class="cry-area" aria-hidden="true"><span class="tear t1"></span><span class="tear t2"></span><span class="tear t3"></span><div class="cry-face">🥺</div></div>
+  <div class="heart-break-area" aria-hidden="true"><span class="heart-shard s1"></span><span class="heart-shard s2"></span><span class="heart-shard s3"></span><span class="heart-shard s4"></span><div class="broken-heart"><svg viewBox="0 0 100 90"><path class="heart-left" d="M49 78 C39 69 8 48 8 27 C8 8 32 2 46 18 L50 24 L49 78Z"/><path class="heart-right" d="M51 78 C62 68 92 48 92 27 C92 8 68 2 54 18 L50 24 L51 78Z"/><path class="heart-crack" d="M50 22 L43 35 L53 43 L45 54 L53 62 L49 77"/></svg></div></div>
+  <h2>Really?</h2><p>Did you really think this? Nothing more?</p><button class="try-btn" onclick="tryAgainSix()">TRY AGAIN ✦</button>
+ </div>
+</div></section>
+
+<section class="screen" id="afterQuestions"><div class="panel">
+ <div class="moon">✦</div>
+ <div class="eyebrow">One more little thing</div>
+ <h2>Why are you staying. Move on. Hurry, yigitim.</h2>
+ <button class="main-btn" onclick="showScreen('nicknameMuseum')">Press me</button>
+</div></section>
+
+<section class="screen" id="nicknameMuseum"><div class="panel">
+ <div class="chapter">A little collection · Just for you</div>
+ <h1>The Nickname Museum</h1>
+ <p>Every name has its own little story. Tap one, my love.</p>
+ <div class="nickname-grid">
+  <div class="nickname-item"><button class="nickname-card" id="card-cocoa" onclick="toggleNickname('cocoa')">Cocoa Milk</button><div class="nickname-detail" id="detail-cocoa">You look as tasty as cocoa milk, with your lovely cocoa-milk skin tone.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-oppa" onclick="toggleNickname('oppa')">Oppa</button><div class="nickname-detail" id="detail-oppa">I know you like being called Oppa, but I also have to annoy you with my sleeve jokes.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-sensei" onclick="toggleNickname('sensei')">Sensei</button><div class="nickname-detail" id="detail-sensei">You teach me Uzbek. Besides, I should respect my older uncle/grandpa, shouldn't I?</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-bigfoot" onclick="toggleNickname('bigfoot')">Bigfoot</button><div class="nickname-detail" id="detail-bigfoot">You're tall as Bigfoot from the Bigfoot animation.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-koala" onclick="toggleNickname('koala')">Koala</button><div class="nickname-detail" id="detail-koala">My little sleepy, lazy koala.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-aircon" onclick="toggleNickname('aircon')">Air Conditioner</button><div class="nickname-detail" id="detail-aircon">For being my cool fan. But you're much taller and bigger than a fan, so you deserve to be my air conditioner instead.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-microwave" onclick="toggleNickname('microwave')">Microwave</button><div class="nickname-detail" id="detail-microwave">Your warm presence, care, and voice make me feel like a meal being warmed up in a microwave.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-oyubekuru" onclick="toggleNickname('oyubekuru')">Oyubekuru</button><div class="nickname-detail" id="detail-oyubekuru">My Japanese Oybek.</div></div>
+  <div class="nickname-item"><button class="nickname-card" id="card-aybek" onclick="toggleNickname('aybek')">Aybək</button><div class="nickname-detail" id="detail-aybek">You're my man, so you deserve an Azerbaijani name, too.</div></div>
+ </div>
+ <p class="nickname-hint">A tiny museum of the names only we understand. ♡</p>
+ <button class="main-btn" onclick="showScreen('insideJokes')">OPEN OUR LITTLE CHAOS ✦</button>
+</div></section>
+
+<section class="screen archive-screen" id="insideJokes">
+ <div class="archive-wrap">
+  <header class="archive-header">
+   <span class="archive-stamp">CLASSIFIED</span>
+   <h1>OUR LITTLE CHAOS</h1>
+   <p>Some things make sense only to us.</p>
+   <div class="archive-rule"></div>
+   <div class="archive-meta"><span>Private memory archive</span><span>7 case files · 2026</span></div>
+  </header>
+  <div class="case-grid">
+   <button class="case-file" onclick="openCase(0)" aria-label="Open case 001: ROMEO &amp; JULIET">
+  <span class="file-top"><span>CLASSIFIED · FILE 001</span><span class="file-seal">✦</span></span>
+  <strong>ROMEO &amp; JULIET</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button><button class="case-file" onclick="openCase(1)" aria-label="Open case 002: SHY OYBEK">
+  <span class="file-top"><span>CLASSIFIED · FILE 002</span><span class="file-seal">✦</span></span>
+  <strong>SHY OYBEK</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button><button class="case-file" onclick="openCase(2)" aria-label="Open case 003: CURIOUS OYBEK">
+  <span class="file-top"><span>CLASSIFIED · FILE 003</span><span class="file-seal">✦</span></span>
+  <strong>CURIOUS OYBEK</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button><button class="case-file" onclick="openCase(3)" aria-label="Open case 004: SLEEPY LOVERS">
+  <span class="file-top"><span>CLASSIFIED · FILE 004</span><span class="file-seal">✦</span></span>
+  <strong>SLEEPY LOVERS</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button><button class="case-file" onclick="openCase(4)" aria-label="Open case 005: Ə OR E, 9 OR 6?">
+  <span class="file-top"><span>CLASSIFIED · FILE 005</span><span class="file-seal">✦</span></span>
+  <strong>Ə OR E, 9 OR 6?</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button><button class="case-file" onclick="openCase(5)" aria-label="Open case 006: THE MOST CARING GUY EVER FROM THE FIRST TIME">
+  <span class="file-top"><span>CLASSIFIED · FILE 006</span><span class="file-seal">✦</span></span>
+  <strong>THE MOST CARING GUY EVER FROM THE FIRST TIME</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button><button class="case-file" onclick="openCase(6)" aria-label="Open case 007: OUR LOVELY WEDDING DREAM">
+  <span class="file-top"><span>CLASSIFIED · FILE 007</span><span class="file-seal">✦</span></span>
+  <strong>OUR LOVELY WEDDING DREAM</strong>
+  <span class="file-bottom"><span>PERSONAL ARCHIVE</span><span class="file-status">UNSEALED ↗</span></span>
+ </button>
+  </div>
+  <button class="main-btn" onclick="showScreen('openWhenLetters')">OPEN WHEN LETTERS ✦</button>
+  <button class="archive-back" onclick="showScreen('nicknameMuseum')">← BACK TO THE NICKNAME MUSEUM</button>
+ </div>
+</section>
+
+<div class="case-modal" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle" onclick="if(event.target===this)closeCase()">
+ <article class="case-paper">
+  <div class="paper-top"><span id="caseModalNumber">CASE FILE</span><span>CLASSIFIED</span></div>
+  <h2 class="paper-title" id="caseModalTitle"></h2>
+  <p class="paper-text" id="caseModalText"></p>
+  <div class="paper-note">A memory kept safe in our little archive ♡</div>
+  <div style="text-align:center"><button class="paper-close" onclick="closeCase()">CLOSE FILE ✦</button></div>
+ </article>
+</div>
+
+<script>
+(function(){
+ const field=document.getElementById('starfield');if(!field)return;
+ const positions=[[11,7,2],[48,68,2.5],[85,29,3],[22,90,3.5],[59,51,4],[96,12,2],[33,73,2.5],[70,34,3],[7,95,3.5],[44,56,4],[81,17,2],[18,78,2.5],[55,39,3],[92,0,3.5],[29,61,4],[66,22,2],[3,83,2.5],[40,44,3],[77,5,3.5],[14,66,4],[51,27,2],[88,88,2.5],[25,49,3],[62,10,3.5],[99,71,4],[36,32,2],[73,93,2.5],[10,54,3],[47,15,3.5],[84,76,4],[21,37,2],[58,98,2.5],[95,59,3],[32,20,3.5],[69,81,4],[6,42,2],[43,3,2.5],[80,64,3],[17,25,3.5],[54,86,4],[91,47,2],[28,8,2.5],[65,69,3],[2,30,3.5],[39,91,4],[76,52,2],[13,13,2.5],[50,74,3],[87,35,3.5],[24,96,4],[61,57,2],[98,18,2.5],[35,79,3],[72,40,3.5],[9,1,4],[46,62,2],[83,23,2.5],[20,84,3]];
+ positions.forEach((p,i)=>{const s=document.createElement('span');s.className='star'+(i%7===0?' cross':'');s.style.cssText=`--x:${p[0]}%;--y:${p[1]}%;--size:${p[2]}px;--duration:${2.2+(i%5)*.6}s;--delay:-${(i*.27)%2.8}s`;field.appendChild(s);});
+})();
+function wrongAnswerEffect(){
+ try{if(navigator.vibrate)navigator.vibrate([110,55,110,45,180]);}catch(error){}
+ const screen=document.querySelector('.screen.active');
+ if(screen){screen.classList.remove('shake');void screen.offsetWidth;screen.classList.add('shake');window.setTimeout(()=>screen.classList.remove('shake'),700);}
+}
+function correctAnswerEffect(){
+ const layer=document.getElementById('fireworks-layer');if(!layer)return;
+ const colors=['#ffe7a6','#ffb7e8','#d8b8ff','#ffffff','#ffcf8a','#f59bd8'];
+ const bursts=[{x:22,y:28},{x:76,y:24},{x:50,y:42},{x:32,y:62},{x:70,y:68}];
+ bursts.forEach((point,index)=>{const burst=document.createElement('span');burst.className='firework-burst';burst.style.setProperty('--fx',point.x+'%');burst.style.setProperty('--fy',point.y+'%');
+  for(let ray=0;ray<18;ray++){const spark=document.createElement('i');const angle=ray*360/18+index*13;const distance=(38+(ray%4)*13)+'px';spark.style.setProperty('--angle',angle+'deg');spark.style.setProperty('--distance',distance);spark.style.setProperty('--color',colors[(ray+index)%colors.length]);spark.style.setProperty('--delay',index*.07+'s');burst.appendChild(spark);}
+  layer.appendChild(burst);setTimeout(()=>burst.remove(),1500);
+ });
+}
+function finalDreamEffect(){
+ const layer=document.getElementById('fireworks-layer');if(layer){
+  const colors=['#ffe7a6','#ffb7e8','#d8b8ff','#ffffff','#ffcf8a','#f59bd8','#ffd1a8'];
+  const bursts=[{x:12,y:18},{x:32,y:30},{x:52,y:16},{x:73,y:28},{x:91,y:17},{x:22,y:55},{x:48,y:48},{x:78,y:58},{x:38,y:76},{x:65,y:78}];
+  bursts.forEach((point,index)=>{const burst=document.createElement('span');burst.className='firework-burst';burst.style.setProperty('--fx',point.x+'%');burst.style.setProperty('--fy',point.y+'%');
+   for(let ray=0;ray<24;ray++){const spark=document.createElement('i');spark.style.setProperty('--angle',(ray*15+index*9)+'deg');spark.style.setProperty('--distance',(42+(ray%5)*14)+'px');spark.style.setProperty('--color',colors[(ray+index)%colors.length]);spark.style.setProperty('--delay',(index*.045)+'s');burst.appendChild(spark);}layer.appendChild(burst);setTimeout(()=>burst.remove(),1800);
+  });
+ }
+ const rain=document.getElementById('rose-rain');if(rain){rain.innerHTML='';for(let i=0;i<42;i++){const rose=document.createElement('span');rose.className='falling-rose';rose.style.setProperty('--left',(Math.random()*100)+'%');rose.style.setProperty('--duration',(3.8+Math.random()*3.2)+'s');rose.style.setProperty('--delay',(Math.random()*2.2)+'s');rose.style.setProperty('--drift',((Math.random()-.5)*150)+'px');rain.appendChild(rose);}setTimeout(()=>rain.innerHTML='',8500);}
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function checkRough(){
+ const value=document.getElementById('roughAnswer').value.trim().toLowerCase();const feedback=document.getElementById('roughFeedback');
+ if(value==='rough'){feedback.textContent='';correctAnswerEffect();showScreen('entryCorrect');}
+ else{wrongAnswerEffect();feedback.textContent='Hmm... are you sure about that, darling? Try again. ✦';}
+}
+document.getElementById('roughAnswer').addEventListener('keydown',event=>{if(event.key==='Enter')checkRough();});
+function answerQuestion(choice){
+ document.querySelectorAll('#options .option').forEach(button=>button.disabled=true);
+ if(choice==='C'){correctAnswerEffect();document.getElementById('correctReaction').classList.add('show');}
+ else{wrongAnswerEffect();document.getElementById('wrongReaction').classList.add('show');}
+}
+function tryAgain(){document.getElementById('wrongReaction').classList.remove('show');document.querySelectorAll('#options .option').forEach(button=>button.disabled=false);}
+function answerQuestionTwo(choice){
+ document.querySelectorAll('#optionsTwo .option').forEach(button=>button.disabled=true);
+ if(choice==='A'){correctAnswerEffect();document.getElementById('correctReactionTwo').classList.add('show');}
+ else{wrongAnswerEffect();document.getElementById('wrongReactionTwo').classList.add('show');}
+}
+function tryAgainTwo(){document.getElementById('wrongReactionTwo').classList.remove('show');document.querySelectorAll('#optionsTwo .option').forEach(button=>button.disabled=false);}
+function answerQuestionThree(choice){
+ document.querySelectorAll('#optionsThree .option').forEach(button=>button.disabled=true);
+ if(choice==='B'){correctAnswerEffect();document.getElementById('correctReactionThree').classList.add('show');}
+ else{wrongAnswerEffect();document.getElementById('wrongReactionThree').classList.add('show');}
+}
+function tryAgainThree(){document.getElementById('wrongReactionThree').classList.remove('show');document.querySelectorAll('#optionsThree .option').forEach(button=>button.disabled=false);}
+function answerQuestionFour(choice){document.querySelectorAll('#optionsFour .option').forEach(b=>b.disabled=true);if(choice==='A'){correctAnswerEffect();document.getElementById('correctReactionFour').classList.add('show');}else{wrongAnswerEffect();document.getElementById('wrongReactionFour').classList.add('show');}}
+function tryAgainFour(){document.getElementById('wrongReactionFour').classList.remove('show');document.querySelectorAll('#optionsFour .option').forEach(b=>b.disabled=false);}
+function answerQuestionFive(choice){document.querySelectorAll('#optionsFive .option').forEach(b=>b.disabled=true);if(choice==='C'){correctAnswerEffect();document.getElementById('correctReactionFive').classList.add('show');}else{wrongAnswerEffect();document.getElementById('wrongReactionFive').classList.add('show');}}
+function tryAgainFive(){document.getElementById('wrongReactionFive').classList.remove('show');document.querySelectorAll('#optionsFive .option').forEach(b=>b.disabled=false);}
+function answerQuestionSix(choice){document.querySelectorAll('#optionsSix .option').forEach(b=>b.disabled=true);if(choice==='B'){finalDreamEffect();correctAnswerEffect();setTimeout(correctAnswerEffect,350);setTimeout(correctAnswerEffect,700);document.getElementById('correctReactionSix').classList.add('show');}else{wrongAnswerEffect();document.getElementById('wrongReactionSix').classList.add('show');}}
+function tryAgainSix(){document.getElementById('wrongReactionSix').classList.remove('show');document.querySelectorAll('#optionsSix .option').forEach(b=>b.disabled=false);}
+
+function toggleNickname(name){
+ const detail=document.getElementById('detail-'+name);
+ const card=document.getElementById('card-'+name);
+ if(!detail||!card)return;
+ const opening=!detail.classList.contains('show');
+ detail.classList.toggle('show',opening);
+ card.classList.toggle('open',opening);
+}
+
+
+const insideJokeCases = [{"title": "ROMEO & JULIET", "text": "Romeo and Juliet: if you can rememeber, my lovely man, when l returned to my hometown, l could talk with you sometimes rarely, but still we had a beautiful time. So one day, after l returned to my hometown, we were talking casually, with voice message, l don't know what we were talking about clearly. Then l sent you a voice message, with my dramatic voice tone, l started to play as Juliet. And then you laughed a lot and you joined me too. We started to play our sweet, dramatic Romea and Juliet plot. \"NO, JULIET. DON'T DIE. NOO.\" \"ROMEO, DON'T LEAVE ME. ROMEOOOO...\""}, {"title": "SHY OYBEK", "text": "Shy Oybek: at that time l returned from my university and started to talk with you when l came to my home. So again we talked a lot. And then our conversation went soo far. We started to talk sweet, by using love words a lot and saying our feelings emotionally. Then, my love, Oybek, you suddenly said me \"Sama, can l tell you something?\" And l said yes. Then you said me \"I don't know how to say it. I'm ashamed. I don't want to make you feel uncomfortable.\" But l said \"You can say it. Don't worry.\" And then you said me \"Sama, l want to kiss you on your lips.\" You cannot imagine how you sounded sweet at that time, Oybek. It made me feel soo happy that l was also thinking the same thing with you, l was dreaming it even if it sounds strange. And then we started to send kissing emojies to each others. Yours was 😗, and mine 😚. I was telling you \"Oybek, your emoji looks like you. You both have vacuum lips.\""}, {"title": "CURIOUS OYBEK", "text": "Curious Oybek: In our first messages, you started to annoy me after learning where l am from, my hometown. So you kept saying \"I'll come to Khachmaz, you'll show me there\". I was actually not paying attention to your words a lot, l thought \"He's just joking with me, nothing more.\" Until that time. You sent me photos of Khachmaz from Google. I really felt strange. Happy, but scared a little bit. And then l felt different about you, kind of l liked it. And then you kept annoying me more, then you said me \"Show me Kharabakh\" and then \"Show me Baku.\" Do you know how sweet you sounded? I started to imagine you with myself in a restaurant or travelling there with you. And now you should come to Khachmaz to get me anyway."}, {"title": "SLEEPY LOVERS", "text": "Sleepy lovers: Again one day we were talking together. I was alone at home, my parents went somewhere, so l was alone at home and l talked with you for the whole day. We were again talking about something and laughing together. Then you sent me your voice message and asked for me to send you. At that time my trust was growing towards you, but still l was shy. So l couldn't say anything rude to you. But l didn't accept. So you kept asking me more and more and then l lost over you and sent you my first voice message. You said l sound cute, that's cute, you asked for me to say something more. So we talked with voice messages a little bit. Then after some hours l got tired and felt sleepy, but still l kept talking with you and l decided to annoy you with my sleepy side. I sent you \"l luv yo, Oybek. Vat a yo duig? I mish yo. Do yo lab mi?\" You thought it was because l was sleepy, but l was also trying to annoy you. And then you also joined me and we talked crazily for hours again."}, {"title": "Ə OR E, 9 OR 6?", "text": "We were talking casually again, saying sweet things and joking. Then you complained about my favorite letter Ə and called her as \"drunk e\". Then l said \"Don't disrespect my lovely ə, she's better than e. So we kept going. Then we moved on other thing and we started to differentiate them with genders, ə and e, and then 6 and 9. We called them as \"upside down 9\" or \"drunk 6\" and gave them genders. And we discussed again. I can't remember clearly, but we were like discussing about which one is better. So we drew them and added legs and arms to them. We called 6 fat and 9 as sleepy 6. We kept doing it. We laughed a lot, kept being crazy. We sent each others our drunk 9 and 6 drawings. It was soo cute. It was a cute memory of ours."}, {"title": "THE MOST CARING GUY EVER FROM THE FIRST TIME", "text": "Before, when l was getting foreign friends in internet, l was asking them if they can eat sweet or no. But l never found someone similar with me. They said \"Oh, that's bad. I feel sorry for you. Do you have diabets?\" And nothing more. I felt embarassed to keep talking with them about my sugar intolerance. But then l met with you and l told you the same thing. You actually surprised me. I can still not forget. It still makes me feel emotional, happy, feels loveable and valuable. When l said you the same thing, you didn't say what they said, you didn't say \"Do you have diabets?\" or \"You're so lucky. You would be happy.\" or \"I'm sorry to hear it.\" You didn't make me feel bad and embarrassed. You just went to Google, searched about sugar allergy and intolerance, sent me, gave me information and we figured out what l have together. I was soo happy, still feel happy about that memory. I felt better. I felt like a normal human, like everyone, not like a strange, mutated one. I was shocked to see you searched about it. I thought \"Why would he need to search about it? Why does he even pay attention? Why is it interesting for him?\" And l liked your that behavour. \n\nAnd when we entered a relationship, you said me \"Sama, l'll do everything for you, l'll take you to doctors for your sugar intolerance. I'll find best doctors and you'll win over it, you'll eat sweet with me, with us.\" when l said my family hasn't taken me to the doctor yet. I knew it's not something fixable, but still your words made my day and l loved you soo much, l loved your care for me, l loved how you wanted me to be fine and taste what l cannot without any worry. \nI'm soo happy to have you, my love."}, {"title": "OUR LOVELY WEDDING DREAM", "text": "Our lovely wedding dream: Again it starts with our late night conversation. We talked a lot, until night, that we could't notice the time passed. But still we kept talking, even sleepily. So then we started to talk about our wedding. I said \"I like big, long gowns.\" and sent you a gown photo from Pinterest. And then you sent me different gown photos. So we kept doing it and then we sent suit photos to each others, for groom. Later we changed it into our joke time. We sent each others crazy Pinterest photos for gowns and man suits. We sent a lot of pictures. And then we sent funny high heels. It was soo funny. You said me \"Sama, wear it in our wedding. It would look amazing on your feet🥹.\" And it was an insane high heels which looked like a chicken's feet. And l sent you a gay-ish suit and said \"Oybek, l wanna see you with this suit in our wedding next to me🥹.\" So we kept going.\nAnd in another night, l sent you a reel, kind of wedding reel, but a rude one. A girl was playing with her groom while feeding him cake part and then he slapped her. I asked you \"Would you do the same if l do it? What do you think about it? And you said \"I would never hit my girl because of it, it's not a good thing. But also l wouldn't like you to make a joke of me like this. Everything has it's limits.\" Then we started to imagine our wedding again. l said \"It's my dream to cut cake in our wedding and feed each others, Oybek.\" But you said \"No, Sama. We won't do it. You have sugar intolerance. I don't want you to feel bad in our wedding. I don't want you to have a problem in our wedding.\" Can you imagine how much sweet you sounded, Oybek? And at that time, l wished my dream come true more. And still l want to do it with you."}];
+function openCase(index){
+ const item=insideJokeCases[index];if(!item)return;
+ document.getElementById('caseModalNumber').textContent='CASE FILE · '+String(index+1).padStart(3,'0');
+ document.getElementById('caseModalTitle').textContent=item.title;
+ document.getElementById('caseModalText').textContent=item.text;
+ document.getElementById('caseModal').classList.add('show');
+ document.body.style.overflow='hidden';
+}
+function closeCase(){
+ document.getElementById('caseModal').classList.remove('show');
+ document.body.style.overflow='';
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCase();});
+
+</script>
+
+<section class="screen" id="openWhenLetters" style="padding:0;min-height:100vh;align-items:stretch;justify-content:stretch">
+ <iframe title="Open When Letters" src="./open-when-letters.html" style="display:block;width:100%;height:100vh;min-height:100vh;border:0;background:#12082b"></iframe>
+</section>
+
+</body>
+</html>
